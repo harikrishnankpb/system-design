@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consistent Hashing</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🔵 Consistent Hashing</h1>
+  <p class="sub">A way to spread keys across servers so that adding or removing a server moves only a few keys — not all of them.</p>
+
+  <div style="background:var(--amber-bg); border:1px solid #f3d39a; color:#8a5a06; border-radius:10px; padding:9px 15px; margin:0 0 22px; font-size:.92rem"><b>⭐ Bonus note.</b> Extra background — not a core roadmap step. But it powers sharding, caches, and databases like Cassandra and DynamoDB.</div>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p>Normal <code>hash(key) % N</code> breaks when <b>N</b> (number of servers) changes — <span class="pill new">almost every key moves</span>, so every cache misses at once. <b>Consistent hashing</b> puts servers <b>and</b> keys on a ring (<code>0 … 2³²</code>). Each key belongs to the <b>next server clockwise</b>. Add or remove a server and only the keys <b>near it</b> move — a small share, not all.</p>
+  </div>
+
+  <div class="analogy">🪑 <b>Like a round table of chairs.</b> Each guest (key) walks clockwise to the next chair (server) that is filled. Remove one chair and only <b>that chair's guests</b> move to the next one — everyone else stays put. Add a chair and it only takes a few guests from its neighbour.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>The problem: <code>hash % N</code></h2>
+    <p>The simple way to pick a server is: <code>server = hash(key) % N</code>. It works — until <b>N changes</b>. Go from 3 servers to 4 and the <code>% N</code> answer changes for <b>nearly every key</b>:</p>
+    <table>
+      <tr><th>key hash</th><th>% 3 (old server)</th><th>% 4 (new server)</th><th>moved?</th></tr>
+      <tr><td><code>7</code></td><td>1</td><td>3</td><td><span class="bad">✗ moved</span></td></tr>
+      <tr><td><code>8</code></td><td>2</td><td>0</td><td><span class="bad">✗ moved</span></td></tr>
+      <tr><td><code>9</code></td><td>0</td><td>1</td><td><span class="bad">✗ moved</span></td></tr>
+      <tr><td><code>10</code></td><td>1</td><td>2</td><td><span class="bad">✗ moved</span></td></tr>
+      <tr><td><code>12</code></td><td>0</td><td>0</td><td><span class="good">✓ stayed</span></td></tr>
+    </table>
+    <p>If these servers are <b>caches</b>, every moved key is now a <b>cache miss</b>. Millions of requests suddenly hit the database at once — a <span class="pill new">cache stampede</span>. Adding one machine should not blow up the whole system.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>The fix: a hash ring 🔵</h2>
+    <p>Imagine a circle numbered <code>0</code> at the top going all the way round to <code>2³²</code> and back to <code>0</code>. This is the <b>hash ring</b>.</p>
+    <ul>
+      <li>Hash each <b>server</b> (by its name or IP) → a point on the ring.</li>
+      <li>Hash each <b>key</b> with the <b>same</b> function → a point on the ring.</li>
+      <li>A key belongs to the <span class="key">first server found going clockwise</span> from the key's point.</li>
+    </ul>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 400" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+          <marker id="arB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker>
+          <marker id="arP" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7b5bf0"/></marker>
+          <marker id="arD" markerWidth="9" markerHeight="9" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a93a8"/></marker>
+        </defs>
+        <!-- ring -->
+        <circle cx="350" cy="200" r="130" fill="none" stroke="#d3d9e6" stroke-width="10"/>
+        <!-- clockwise direction hint -->
+        <path d="M300,78 A130,130 0 0 1 340,70" fill="none" stroke="#8a93a8" stroke-width="2" marker-end="url(#arD)"/>
+        <text x="350" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="#5b6478">0 / 2³²  ·  clockwise ⟳</text>
+        <!-- ownership arcs (key -> next server clockwise), sit on the ring -->
+        <path d="M368,71 A130,130 0 0 1 415,87" fill="none" stroke="#10a36e" stroke-width="6" marker-end="url(#arG)"/>
+        <path d="M480,211 A130,130 0 0 1 415,313" fill="none" stroke="#3b6ef5" stroke-width="6" marker-end="url(#arB)"/>
+        <path d="M316,326 A130,130 0 0 1 237,265" fill="none" stroke="#7b5bf0" stroke-width="6" marker-end="url(#arP)"/>
+        <path d="M250,116 A130,130 0 0 1 415,87" fill="none" stroke="#10a36e" stroke-width="6" marker-end="url(#arG)"/>
+        <!-- servers (big dots) -->
+        <circle cx="415" cy="87" r="15" fill="#10a36e" stroke="#fff" stroke-width="2.5"/>
+        <text x="443" y="80" font-size="12.5" font-weight="800" fill="#0c875b">Server A</text><text x="443" y="95" font-size="10.5" fill="#0c875b">🖥️</text>
+        <circle cx="415" cy="313" r="15" fill="#3b6ef5" stroke="#fff" stroke-width="2.5"/>
+        <text x="438" y="318" font-size="12.5" font-weight="800" fill="#2a55d4">Server B 🖥️</text>
+        <circle cx="237" cy="265" r="15" fill="#7b5bf0" stroke="#fff" stroke-width="2.5"/>
+        <text x="218" y="290" font-size="12.5" font-weight="800" fill="#5b4bbf" text-anchor="end">Server C 🖥️</text>
+        <!-- keys (small dark dots) -->
+        <circle cx="368" cy="71" r="6" fill="#1d2433"/><text x="368" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#1d2433">user:42</text>
+        <circle cx="480" cy="211" r="6" fill="#1d2433"/><text x="492" y="215" font-size="11" font-weight="700" fill="#1d2433">img:7</text>
+        <circle cx="316" cy="326" r="6" fill="#1d2433"/><text x="316" y="346" text-anchor="middle" font-size="11" font-weight="700" fill="#1d2433">cart:9</text>
+        <circle cx="250" cy="116" r="6" fill="#1d2433"/><text x="238" y="110" text-anchor="end" font-size="11" font-weight="700" fill="#1d2433">sess:3</text>
+        <!-- center note -->
+        <text x="350" y="196" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5b6478">each key →</text>
+        <text x="350" y="214" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5b6478">next server clockwise</text>
+      </svg>
+      <p class="cap"><b>user:42</b> and <b>sess:3</b> go to <span style="color:#0c875b;font-weight:700">A</span>, <b>img:7</b> to <span style="color:#2a55d4;font-weight:700">B</span>, <b>cart:9</b> to <span style="color:#5b4bbf;font-weight:700">C</span>. The colored arc shows who owns each key.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Add or remove a server → only a few keys move</h2>
+    <p>This is the whole point. When the ring changes, <b>only the keys in one arc</b> are affected:</p>
+    <div class="two">
+      <div class="box box-good">
+        <h4>➕ Add Server D</h4>
+        <p>Drop <span class="pill p">D</span> onto the ring between two servers. It only takes the keys sitting in <b>the arc just before it</b> — stolen from <b>one</b> neighbour. Every other key stays where it was.</p>
+      </div>
+      <div class="box box-bad">
+        <h4>➖ Remove Server B</h4>
+        <p>B's keys simply roll on to the <b>next server clockwise</b>. Only <b>B's</b> keys move. A, C keep all of theirs.</p>
+      </div>
+    </div>
+    <p style="margin-top:12px">With <b>N</b> servers, adding or removing one moves on average about <span class="pill v">1/N of the keys</span> — not almost all of them like <code>% N</code> did. No stampede.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>Virtual nodes — fixing uneven spread</h2>
+    <p>With only a few points on the ring, the arcs are <b>uneven</b> — one server can randomly own a huge slice and get overloaded. And if a server dies, <b>all</b> its load dumps on a single neighbour.</p>
+    <p>The fix: give each server <b>many</b> points on the ring (called <span class="key">virtual nodes</span>). Server A becomes A#1, A#2, A#3… scattered all around the ring.</p>
+    <div class="fig">
+      <svg viewBox="0 0 300 210" width="70%" font-family="Segoe UI, sans-serif">
+        <circle cx="150" cy="100" r="70" fill="none" stroke="#d3d9e6" stroke-width="8"/>
+        <!-- 12 interleaved virtual nodes: A green, B blue, C purple -->
+        <circle cx="150" cy="30"  r="7" fill="#10a36e"/>
+        <circle cx="185" cy="39"  r="7" fill="#3b6ef5"/>
+        <circle cx="211" cy="65"  r="7" fill="#7b5bf0"/>
+        <circle cx="220" cy="100" r="7" fill="#10a36e"/>
+        <circle cx="211" cy="135" r="7" fill="#3b6ef5"/>
+        <circle cx="185" cy="161" r="7" fill="#7b5bf0"/>
+        <circle cx="150" cy="170" r="7" fill="#10a36e"/>
+        <circle cx="115" cy="161" r="7" fill="#3b6ef5"/>
+        <circle cx="89"  cy="135" r="7" fill="#7b5bf0"/>
+        <circle cx="80"  cy="100" r="7" fill="#10a36e"/>
+        <circle cx="89"  cy="65"  r="7" fill="#3b6ef5"/>
+        <circle cx="115" cy="39"  r="7" fill="#7b5bf0"/>
+        <text x="150" y="97" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b6478">each server =</text>
+        <text x="150" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b6478">many dots</text>
+      </svg>
+      <p class="cap"><span style="color:#0c875b;font-weight:700">A</span> · <span style="color:#2a55d4;font-weight:700">B</span> · <span style="color:#5b4bbf;font-weight:700">C</span> each appear many times, interleaved → even load and smooth rebalancing.</p>
+    </div>
+    <p>Now the load is spread evenly, and when a server leaves, its share is shared among <b>many</b> neighbours instead of crushing one. More virtual nodes = smoother, but a little more bookkeeping.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>Where it's used</h2>
+    <table>
+      <tr><th>System</th><th>Uses consistent hashing to…</th></tr>
+      <tr><td><b>Cassandra</b>, <b>DynamoDB</b>, <b>Riak</b></td><td>Decide which node stores which row (partitioning). See <a href="../5-databases/sharding.html">Sharding</a>.</td></tr>
+      <tr><td><b>Memcached</b> clients (ketama)</td><td>Pick which cache server holds a key, so adding a cache doesn't wipe them all.</td></tr>
+      <tr><td><b>CDNs &amp; load balancers</b></td><td>Send the same user/URL to the same edge server (better cache hits).</td></tr>
+    </table>
+    <div class="analogy">🧩 Consistent hashing is the engine behind <a href="../5-databases/sharding.html">sharding</a> and distributed <a href="../6-caching/types-of-caching.html">caches</a>. Whenever you must split data across changing machines <b>and</b> keep re-shuffling cheap, this is the tool.</div>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=zaRkONvyGr8" target="_blank" rel="noopener">What is Consistent Hashing? — Gaurav Sen</a> · <a href="https://www.youtube.com/watch?v=Ccl8vI55FJM" target="_blank" rel="noopener">Consistent Hashing In Depth — Better Dev with Anubhav</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p><code>hash % N</code> re-maps almost all keys when N changes → <span class="pill new">cache stampede</span>. <b>Consistent hashing</b> puts servers and keys on a <b>ring</b>; a key goes to the <b>next server clockwise</b>. Adding/removing a server moves only <span class="pill v">~1/N of keys</span>. <b>Virtual nodes</b> (many points per server) even out the load and smooth rebalancing. Powers Cassandra, DynamoDB, memcached, CDNs.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="../5-databases/sharding.html">Sharding</a> ·
+    <a href="../6-caching/types-of-caching.html">Types of Caching</a> ·
+    <a href="../4-traffic-and-app-layer/load-balancers.html">Load Balancers</a> ·
+    <a href="../5-databases/nosql.html">NoSQL</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Why is <code>hash(key) % N</code> a problem when N changes?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Changing N changes the result for almost every key, so nearly all keys move at once — a cache stampede.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. On the ring, which server owns a key?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ The first server you meet going clockwise from the key's point on the ring.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. What problem do virtual nodes solve?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Uneven load. Giving each server many points spreads keys evenly and shares a dead server's load across many neighbours.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"A round table of chairs — walk clockwise to the next filled chair. Remove a chair, only its guests move."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

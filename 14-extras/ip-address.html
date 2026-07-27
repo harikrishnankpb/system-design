@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IP Address &amp; Ports</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>📍 IP Address &amp; Ports</h1>
+  <p class="sub">An IP address is a machine's address on a network. A port is a door on that machine.</p>
+
+  <div style="background:var(--amber-bg); border:1px solid #f3d39a; color:#8a5a06; border-radius:10px; padding:9px 15px; margin:0 0 22px; font-size:.92rem"><b>⭐ Bonus note.</b> This is extra background — not a core roadmap step, but it makes every other topic (DNS, load balancers, caching) click into place.</div>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p>Every machine on a network has an <b>IP address</b> so others can find it (like a postal address). <span class="pill q">IPv4</span> looks like <code>192.168.1.10</code> (about 4.3 billion addresses — we ran out). <span class="pill v">IPv6</span> is much longer and gives a near-endless supply. A <b>port</b> (like <code>:443</code>) picks <b>which app</b> on that machine. Together, <span class="pill k">IP&nbsp;+&nbsp;port</span> points to exactly one program on one machine.</p>
+  </div>
+
+  <div class="analogy">🏢 <b>Like a building and its doors.</b> The <b>IP address</b> is the street address of the building (which machine). The <b>port</b> is a specific door or room number inside it (which app). "Send this to <code>142.250.72.14:443</code>" means "the HTTPS door of that building".</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>What is an IP address?</h2>
+    <p>IP stands for <b>Internet Protocol</b>. An IP address is a number that says <span class="key">"this exact machine, on this network"</span>. When you send data, the network uses the IP address to <b>route</b> it to the right place — the same way the postal service uses your home address.</p>
+    <p>Two kinds are in use today: the old <b>IPv4</b> and the newer <b>IPv6</b>.</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 220" width="100%" font-family="Segoe UI, sans-serif">
+        <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker></defs>
+        <!-- the address string -->
+        <text x="350" y="70" text-anchor="middle" font-size="34" font-weight="800" font-family="JetBrains Mono, Consolas, monospace"><tspan fill="#2a55d4">142.250.72.14</tspan><tspan fill="#b9710a"> : 443</tspan></text>
+        <!-- brace under IP -->
+        <line x1="150" y1="90" x2="470" y2="90" stroke="#3b6ef5" stroke-width="3"/>
+        <line x1="150" y1="90" x2="150" y2="100" stroke="#3b6ef5" stroke-width="3"/>
+        <line x1="470" y1="90" x2="470" y2="100" stroke="#3b6ef5" stroke-width="3"/>
+        <text x="310" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#2a55d4">IP ADDRESS</text>
+        <text x="310" y="142" text-anchor="middle" font-size="12.5" fill="#5b6478">which machine 🏢</text>
+        <!-- brace under port -->
+        <line x1="495" y1="90" x2="560" y2="90" stroke="#e8910b" stroke-width="3"/>
+        <line x1="495" y1="90" x2="495" y2="100" stroke="#e8910b" stroke-width="3"/>
+        <line x1="560" y1="90" x2="560" y2="100" stroke="#e8910b" stroke-width="3"/>
+        <text x="528" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#b9710a">PORT</text>
+        <text x="528" y="142" text-anchor="middle" font-size="12.5" fill="#5b6478">which door 🚪</text>
+        <!-- request note -->
+        <text x="350" y="185" text-anchor="middle" font-size="13" fill="#5b6478">A request to <tspan font-weight="700" fill="#1d2433">142.250.72.14:443</tspan> = "the HTTPS app on that one machine"</text>
+      </svg>
+      <p class="cap">The IP picks the machine; the port picks the app inside it. Both together = one exact program.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>IPv4 vs IPv6</h2>
+    <table>
+      <tr><th></th><th><span class="pill q">IPv4</span></th><th><span class="pill v">IPv6</span></th></tr>
+      <tr><td><b>Size</b></td><td>32 bits</td><td>128 bits</td></tr>
+      <tr><td><b>Looks like</b></td><td><code>192.168.1.10</code><br>4 numbers 0–255, dots</td><td><code>2001:0db8:85a3::8a2e:0370:7334</code><br>8 groups of hex, colons</td></tr>
+      <tr><td><b>How many</b></td><td>~4.3 billion (2³²)</td><td>340 undecillion (2¹²⁸) — basically endless</td></tr>
+      <tr><td><b>Status</b></td><td><span class="bad">Running out</span> — the free pool was used up in 2011</td><td><span class="good">Plenty</span> — built to never run out</td></tr>
+    </table>
+    <p><b>Why we ran out:</b> 4.3 billion sounds huge, but there are more phones, laptops, servers, and smart devices than that. IPv6 fixes this by making the address much longer. <b>2³²</b> is about 4 billion; <b>2¹²⁸</b> is a number with 39 digits.</p>
+    <div class="analogy">🩹 <b>The stop-gap that saved IPv4:</b> a trick called <b>NAT</b> (next card) lets a whole home or office share <b>one</b> public IPv4 address. That is why IPv4 still works today even though the addresses "ran out".</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Public vs private IP</h2>
+    <p>Not every IP is visible to the whole internet. There are two groups:</p>
+    <ul>
+      <li><span class="pill v">Private IP</span> — used <b>inside</b> a home or office network only. Ranges: <code>10.x.x.x</code>, <code>172.16–31.x.x</code>, <code>192.168.x.x</code>. The same private IP (like <code>192.168.1.5</code>) is reused in millions of homes — that is fine because it never leaves the local network.</li>
+      <li><span class="pill new">Public IP</span> — <b>unique on the whole internet</b>. Your internet provider gives your router one. Servers like Google have public IPs so anyone can reach them.</li>
+    </ul>
+    <p>A router does <b>NAT</b> (Network Address Translation): it swaps your device's private IP for the one shared public IP on the way out, and remembers who asked so the reply comes back to the right device.</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 300" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arb" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker>
+          <marker id="arp" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7b5bf0"/></marker>
+        </defs>
+        <!-- private LAN box -->
+        <rect x="15" y="30" width="250" height="245" rx="14" fill="#e2f7ee" stroke="#10a36e" stroke-width="2" stroke-dasharray="7 5"/>
+        <text x="140" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="#0c875b">🏠 Home network (private)</text>
+        <!-- devices -->
+        <rect x="40" y="75" width="200" height="42" rx="9" fill="#fff" stroke="#10a36e" stroke-width="1.5"/>
+        <text x="60" y="101" font-size="19">💻</text><text x="150" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#0c875b">192.168.1.5</text>
+        <rect x="40" y="127" width="200" height="42" rx="9" fill="#fff" stroke="#10a36e" stroke-width="1.5"/>
+        <text x="60" y="153" font-size="19">📱</text><text x="150" y="153" text-anchor="middle" font-size="13" font-weight="700" fill="#0c875b">192.168.1.6</text>
+        <rect x="40" y="179" width="200" height="42" rx="9" fill="#fff" stroke="#10a36e" stroke-width="1.5"/>
+        <text x="60" y="205" font-size="19">📺</text><text x="150" y="205" text-anchor="middle" font-size="13" font-weight="700" fill="#0c875b">192.168.1.7</text>
+        <text x="140" y="252" text-anchor="middle" font-size="11.5" fill="#0c875b">these numbers repeat in every home</text>
+        <!-- router -->
+        <rect x="300" y="110" width="110" height="80" rx="12" fill="#f0ecff" stroke="#7b5bf0" stroke-width="2.5"/>
+        <text x="355" y="140" text-anchor="middle" font-size="13" font-weight="800" fill="#5b4bbf">Router</text>
+        <text x="355" y="160" text-anchor="middle" font-size="11" fill="#5b4bbf">NAT</text>
+        <text x="355" y="177" text-anchor="middle" font-size="10.5" fill="#5b4bbf">1 public IP</text>
+        <!-- arrows devices->router -->
+        <line x1="242" y1="96" x2="298" y2="132" stroke="#3b6ef5" stroke-width="1.8" marker-end="url(#arb)"/>
+        <line x1="242" y1="148" x2="298" y2="150" stroke="#3b6ef5" stroke-width="1.8" marker-end="url(#arb)"/>
+        <line x1="242" y1="200" x2="298" y2="168" stroke="#3b6ef5" stroke-width="1.8" marker-end="url(#arb)"/>
+        <!-- public IP label -->
+        <text x="480" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#5b4bbf">203.0.113.7</text>
+        <text x="480" y="128" text-anchor="middle" font-size="10.5" fill="#5b4bbf">(public, unique)</text>
+        <line x1="412" y1="150" x2="560" y2="150" stroke="#7b5bf0" stroke-width="2" marker-end="url(#arp)"/>
+        <!-- internet -->
+        <text x="620" y="140" text-anchor="middle" font-size="40">☁️</text>
+        <text x="620" y="175" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5b6478">Internet</text>
+      </svg>
+      <p class="cap">Many devices with private IPs sit behind one router. NAT lets them all share its single public IP.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>Ports — the doors on a machine</h2>
+    <p>One machine runs many programs at once (a web server, a mail server, SSH…). A <b>port</b> number says <span class="key">which program</span> a message is for. A port is a 16-bit number, so it ranges from <code>0</code> to <code>65535</code>.</p>
+    <p>Some ports are "well-known" — everyone agrees what lives there:</p>
+    <table>
+      <tr><th>Port</th><th>Used by</th><th>What it is</th></tr>
+      <tr><td><code>:80</code></td><td>HTTP</td><td>Normal web pages (not encrypted)</td></tr>
+      <tr><td><code>:443</code></td><td>HTTPS</td><td>Encrypted web pages (the padlock)</td></tr>
+      <tr><td><code>:22</code></td><td>SSH</td><td>Secure remote login to a server</td></tr>
+      <tr><td><code>:53</code></td><td>DNS</td><td>Turns names into IP addresses</td></tr>
+      <tr><td><code>:25</code></td><td>SMTP</td><td>Sending email</td></tr>
+    </table>
+    <div class="fig">
+      <svg viewBox="0 0 700 190" width="100%" font-family="Segoe UI, sans-serif">
+        <defs><marker id="ary" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e8910b"/></marker></defs>
+        <!-- building -->
+        <rect x="300" y="30" width="340" height="140" rx="10" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="2"/>
+        <text x="470" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="#2a55d4">🖥️ One machine · 142.250.72.14</text>
+        <!-- doors -->
+        <rect x="325" y="70" width="62" height="80" rx="5" fill="#fff" stroke="#3b6ef5" stroke-width="1.5"/><text x="356" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#2a55d4">:22</text><text x="356" y="163" text-anchor="middle" font-size="9.5" fill="#5b6478">SSH</text>
+        <rect x="405" y="70" width="62" height="80" rx="5" fill="#fff" stroke="#3b6ef5" stroke-width="1.5"/><text x="436" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#2a55d4">:80</text><text x="436" y="163" text-anchor="middle" font-size="9.5" fill="#5b6478">HTTP</text>
+        <rect x="485" y="70" width="62" height="80" rx="5" fill="#fff4e0" stroke="#e8910b" stroke-width="2.5"/><text x="516" y="115" text-anchor="middle" font-size="12" font-weight="800" fill="#b9710a">:443</text><text x="516" y="163" text-anchor="middle" font-size="9.5" fill="#b9710a">HTTPS</text>
+        <rect x="565" y="70" width="62" height="80" rx="5" fill="#fff" stroke="#3b6ef5" stroke-width="1.5"/><text x="596" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#2a55d4">:25</text><text x="596" y="163" text-anchor="middle" font-size="9.5" fill="#5b6478">mail</text>
+        <!-- request -->
+        <text x="90" y="95" text-anchor="middle" font-size="22">🧑</text>
+        <text x="90" y="130" text-anchor="middle" font-size="11.5" fill="#b9710a" font-weight="700">open a website</text>
+        <line x1="120" y1="100" x2="482" y2="105" stroke="#e8910b" stroke-width="2.2" marker-end="url(#ary)"/>
+        <text x="270" y="90" text-anchor="middle" font-size="11.5" fill="#b9710a" font-weight="700">knock on door :443</text>
+      </svg>
+      <p class="cap">Same machine, many doors. The port number chooses which app answers.</p>
+    </div>
+    <div class="analogy">🔌 An <b>IP + port</b> pair is called a <b>socket</b>, e.g. <code>142.250.72.14:443</code>. This is the exact endpoint two programs use to talk.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>How a request finds a server</h2>
+    <p>You type <code>google.com</code> — but the network only understands numbers. Here is the trip:</p>
+    <div class="fig">
+      <svg viewBox="0 0 700 150" width="100%" font-family="Segoe UI, sans-serif">
+        <defs><marker id="arf" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker></defs>
+        <rect x="15" y="45" width="150" height="60" rx="12" fill="#fff4e0" stroke="#e8910b" stroke-width="2"/>
+        <text x="90" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b9710a">Type a name</text>
+        <text x="90" y="92" text-anchor="middle" font-size="12" fill="#b9710a">google.com</text>
+        <rect x="210" y="45" width="150" height="60" rx="12" fill="#f0ecff" stroke="#7b5bf0" stroke-width="2"/>
+        <text x="285" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5b4bbf">DNS looks up</text>
+        <text x="285" y="92" text-anchor="middle" font-size="12" fill="#5b4bbf">→ 142.250.72.14</text>
+        <rect x="405" y="45" width="150" height="60" rx="12" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="2"/>
+        <text x="480" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2a55d4">Connect to</text>
+        <text x="480" y="92" text-anchor="middle" font-size="11.5" fill="#2a55d4">142.250.72.14:443</text>
+        <rect x="600" y="45" width="90" height="60" rx="12" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="645" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0c875b">Server</text>
+        <text x="645" y="92" text-anchor="middle" font-size="12.5" fill="#0c875b">replies 🖥️</text>
+        <line x1="165" y1="75" x2="208" y2="75" stroke="#3b6ef5" stroke-width="2" marker-end="url(#arf)"/>
+        <line x1="360" y1="75" x2="403" y2="75" stroke="#3b6ef5" stroke-width="2" marker-end="url(#arf)"/>
+        <line x1="555" y1="75" x2="598" y2="75" stroke="#3b6ef5" stroke-width="2" marker-end="url(#arf)"/>
+      </svg>
+      <p class="cap">Name → IP (via DNS) → connect to IP:port → the server answers.</p>
+    </div>
+    <p><b>Step by step:</b> <span class="pill k">1</span> <a href="../3-networking-and-communication/dns.html">DNS</a> turns the name into an IP. <span class="pill k">2</span> Your machine opens a connection to that <b>IP + port</b> (443 for HTTPS). <span class="pill k">3</span> Data is cut into <b>packets</b>, each stamped with the source and destination IP, and routed across the internet. <span class="pill k">4</span> The server reads them, reassembles them, and replies the same way.</p>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=po8ZFG0Xc4Q" target="_blank" rel="noopener">Public vs Private IP Address — PowerCert</a> · <a href="https://www.youtube.com/watch?v=dk-mGfCdxzY" target="_blank" rel="noopener">Public &amp; Private IPs and NAT — Networking Basics</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>An <b>IP address</b> = a machine's address on a network. <span class="pill q">IPv4</span> (<code>192.168.1.10</code>, 32-bit, ~4.3B, running out) vs <span class="pill v">IPv6</span> (128-bit, near-endless). <b>Private</b> IPs live inside a network and repeat everywhere; <b>public</b> IPs are unique on the internet; <b>NAT</b> shares one public IP for many devices. A <b>port</b> (<code>:80</code>, <code>:443</code>) is a door that picks the app. <b>IP + port = socket</b> = one exact program.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="../3-networking-and-communication/dns.html">DNS</a> ·
+    <a href="osi-model.html">OSI Model</a> ·
+    <a href="../4-traffic-and-app-layer/load-balancers.html">Load Balancers</a> ·
+    <a href="../3-networking-and-communication/communication.html">Communication</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Why did IPv4 run out, and how does IPv6 help?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ IPv4 has only 32 bits = ~4.3 billion addresses, fewer than the world's devices. IPv6 uses 128 bits = a near-endless supply.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. What is the difference between an IP address and a port?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ The IP address picks the machine (the building). The port picks which app on it (the door), e.g. :443 = HTTPS.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. Can two homes both use 192.168.1.5? Why?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Yes. It is a private IP that never leaves the local network. NAT hides it behind the router's one public IP.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"IP = the building, port = the door. IPv4 ran out of buildings, so IPv6 built a bigger city."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

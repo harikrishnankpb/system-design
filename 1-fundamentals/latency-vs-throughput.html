@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latency vs Throughput</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🚰 Latency vs Throughput</h1>
+  <p class="sub">Latency is how long <b>one</b> job takes. Throughput is how many jobs finish <b>per second</b>. Two different numbers.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p><span class="pill k">Latency</span> = time for <b>one</b> operation (measured in ms). <span class="pill q">Throughput</span> = number of operations done <b>per second</b>. You usually want the <b>highest throughput</b> that still keeps an <b>acceptable latency</b>. Speeding one up can slow the other.</p>
+  </div>
+
+  <div class="analogy">🚰 <b>Think of a water pipe.</b> <b>Latency</b> is how long one drop takes to travel from one end to the other. <b>Throughput</b> is how many litres pour out of the end each second. A pipe can be <i>long</i> (each drop takes a while = high latency) yet <i>wide</i> (lots of water per second = high throughput). They are set by different things.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>Two numbers, two meanings</h2>
+    <table>
+      <tr><th>Metric</th><th>Question it answers</th><th>Unit</th><th>Better when</th></tr>
+      <tr><td><span class="pill k">Latency</span></td><td>How long does <b>one</b> request take?</td><td>ms (milliseconds)</td><td><b>Lower</b> ↓</td></tr>
+      <tr><td><span class="pill q">Throughput</span></td><td>How many requests finish <b>each second</b>?</td><td>requests/sec</td><td><b>Higher</b> ↑</td></tr>
+    </table>
+    <p>Latency is about <b>speed</b> for the person waiting. Throughput is about <b>capacity</b> — how big a crowd the system can serve. A fast single reply does not promise a big total, and a big total does not promise a fast single reply.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>See it in the pipe</h2>
+    <div class="fig">
+      <svg viewBox="0 0 700 240" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="bl" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker>
+          <marker id="grn" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+          <marker id="amL" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto"><path d="M6,0 L0,3 L6,6 Z" fill="#e8910b"/></marker>
+          <marker id="amR" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e8910b"/></marker>
+        </defs>
+        <!-- inlet -->
+        <text x="20" y="72" font-size="12.5" fill="#2a55d4" font-weight="700">requests</text>
+        <text x="20" y="88" font-size="12.5" fill="#2a55d4" font-weight="700">in →</text>
+        <line x1="30" y1="114" x2="98" y2="114" stroke="#3b6ef5" stroke-width="2.5" marker-end="url(#bl)"/>
+        <!-- pipe -->
+        <rect x="100" y="80" width="440" height="70" rx="10" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="2.5"/>
+        <!-- balls inside -->
+        <circle cx="132" cy="115" r="13" fill="#3b6ef5"/><circle cx="188" cy="115" r="13" fill="#3b6ef5"/>
+        <circle cx="244" cy="115" r="13" fill="#3b6ef5"/><circle cx="300" cy="115" r="13" fill="#3b6ef5"/>
+        <circle cx="356" cy="115" r="13" fill="#3b6ef5"/><circle cx="412" cy="115" r="13" fill="#3b6ef5"/>
+        <circle cx="468" cy="115" r="13" fill="#3b6ef5"/><circle cx="512" cy="115" r="13" fill="#3b6ef5"/>
+        <!-- outlet -->
+        <line x1="542" y1="114" x2="612" y2="114" stroke="#10a36e" stroke-width="2.5" marker-end="url(#grn)"/>
+        <circle cx="575" cy="114" r="13" fill="#10a36e"/>
+        <text x="632" y="98" font-size="12.5" fill="#0c875b" font-weight="800">Throughput</text>
+        <text x="632" y="115" font-size="11.5" fill="#0c875b">= items out</text>
+        <text x="632" y="131" font-size="11.5" fill="#0c875b">per second</text>
+        <!-- latency double arrow -->
+        <line x1="118" y1="192" x2="522" y2="192" stroke="#e8910b" stroke-width="2.5" marker-start="url(#amL)" marker-end="url(#amR)"/>
+        <text x="320" y="182" font-size="12.5" text-anchor="middle" fill="#b9710a" font-weight="800">Latency = time for ONE item to travel end-to-end</text>
+        <text x="320" y="222" font-size="11.5" text-anchor="middle" fill="#5b6478">A wider pipe → more items/sec (throughput). A longer pipe → each item takes longer (latency).</text>
+      </svg>
+      <p class="cap">Latency is the <span style="color:#b9710a;font-weight:700">length</span> of the trip for one item; throughput is the <span class="good">flow rate</span> at the exit.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>They can move on their own</h2>
+    <p>High throughput does <b>not</b> mean low latency. A simple number example:</p>
+    <ul>
+      <li>Each request takes <b>100 ms</b> (that is the <span class="pill k">latency</span>).</li>
+      <li>But the server handles <b>1,000 requests at the same time</b> (in parallel).</li>
+      <li>So <span class="pill q">throughput</span> ≈ <b>10,000 requests/sec</b> — huge — while any single user still waits 100 ms.</li>
+    </ul>
+    <p>Adding more workers/machines raises throughput but does <b>not</b> make one request faster. Making the code faster lowers latency <i>and</i> often lifts throughput. They are linked but not the same.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>The goal, and the trade-off</h2>
+    <p class="key">Aim for the maximum throughput at an <u>acceptable</u> latency.</p>
+    <p>"Acceptable" means fast enough that users are happy (say, a page under 200 ms). Past that point you push for volume. But squeezing more volume can <b>cost</b> latency — the classic example is <b>batching</b>:</p>
+    <div class="two">
+      <div class="box box-good">
+        <h4>📦 Batch many together</h4>
+        <p>Wait, collect 100 requests, then process them in one go. <span class="good">Throughput ↑↑</span> (less repeated work per item).</p>
+        <p><span class="bad">Latency ↑</span> — early requests wait for the batch to fill.</p>
+      </div>
+      <div class="box box-good">
+        <h4>⚡ Handle each at once</h4>
+        <p>Process every request the moment it arrives. <span class="good">Latency ↓</span> — nobody waits in line.</p>
+        <p><span class="bad">Throughput often lower</span> — more overhead per single item.</p>
+      </div>
+    </div>
+    <div class="analogy">🚌 <b>Bus vs taxi.</b> A bus carries many people per trip (high throughput) but you wait at the stop and it makes stops (higher latency). A taxi takes you now (low latency) but moves few people per hour (lower throughput). Same road, different goal.</div>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=7kJAJREtAlo" target="_blank" rel="noopener">Latency vs Throughput — ByteByteGo</a> · <a href="https://www.youtube.com/watch?v=84ZLMbHefJI" target="_blank" rel="noopener">Latency vs Throughput, System Design Essentials — Be A Better Dev</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p><b>Latency</b> = time for <b>one</b> job (ms, lower is better). <b>Throughput</b> = jobs <b>per second</b> (higher is better). They are different — a system can have high throughput and still make you wait. Target: <b>max throughput at an acceptable latency</b>. Watch the trade-off: <b>batching</b> lifts throughput but adds latency (bus vs taxi).</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="performance-vs-scalability.html">Performance vs Scalability</a> ·
+    <a href="availability-vs-consistency-cap.html">CAP Theorem</a> ·
+    <a href="../6-caching/types-of-caching.html">Caching</a> ·
+    <a href="../7-asynchronism/message-queues.html">Message Queues</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Define latency and throughput in one line each.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Latency = time for one operation (ms). Throughput = number of operations per second.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. Can a system have high throughput but high latency too? Example?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Yes. A batching pipeline does thousands/sec (high throughput) but each item waits for the batch (high latency) — like a bus.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. What is the usual goal when tuning a system?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Maximum throughput while keeping latency acceptable (fast enough for the user).</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Pipe: latency = length of the trip, throughput = litres per second."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

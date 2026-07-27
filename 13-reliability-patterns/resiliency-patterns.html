@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resiliency Patterns</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  /* catalog grid of small pattern cards */
+  .pgrid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0}
+  .pcard{background:#fafbff; border:1px solid var(--line); border-left:4px solid var(--purple); border-radius:12px; padding:14px 16px}
+  .pcard h4{margin:0 0 5px; font-size:1.04rem; display:flex; align-items:center; gap:8px}
+  .pcard p{margin:.25em 0; font-size:.92rem}
+  .pcard .when{color:var(--soft); font-size:.85rem; margin-top:.4em}
+  .pcard .when b{color:#0c875b}
+  @media(max-width:620px){.pgrid{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🛡️ Resiliency Patterns</h1>
+  <p class="sub">Ways to keep working (or fail gracefully) when a part of the system breaks — so one problem doesn't sink the whole ship.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p>In big systems, failures are normal. <b>Resiliency patterns</b> help the system <span class="pill v">recover</span> from faults and <span class="pill new">stop them spreading</span>. The star of the show is the <b>Circuit Breaker</b>; also key are <b>Retry</b> and <b>Bulkhead</b>. Tip from the roadmap: just get an <i>overview</i> of each.</p>
+  </div>
+
+  <div class="analogy">🚢 <b>Like watertight compartments in a ship (bulkheads).</b> If one section floods, the walls stop the water spreading, and the ship stays afloat. Resiliency patterns are those walls and safety valves for software.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>The star: Circuit Breaker</h2>
+    <p>If a service keeps failing, calling it again and again just wastes time and piles up. A <b>circuit breaker</b> watches for failures and, after too many, <span class="pill new">"trips"</span> — it stops calls for a while so the sick service can rest. Then it carefully tests if it is healthy again. It has <b>3 states</b>:</p>
+    <div class="fig">
+      <svg viewBox="0 0 680 230" width="100%" font-family="Segoe UI, sans-serif">
+        <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5b6478"/></marker></defs>
+        <!-- Closed -->
+        <rect x="30" y="85" width="160" height="66" rx="14" fill="#e2f7ee" stroke="#10a36e" stroke-width="2.5"/>
+        <text x="110" y="112" font-size="15" text-anchor="middle" font-weight="800" fill="#0c875b">🟢 CLOSED</text>
+        <text x="110" y="133" font-size="11.5" text-anchor="middle" fill="#0c875b">calls flow normally</text>
+        <!-- Open -->
+        <rect x="490" y="85" width="160" height="66" rx="14" fill="#fdecec" stroke="#e5484d" stroke-width="2.5"/>
+        <text x="570" y="112" font-size="15" text-anchor="middle" font-weight="800" fill="#cf3036">🔴 OPEN</text>
+        <text x="570" y="133" font-size="11.5" text-anchor="middle" fill="#cf3036">calls blocked, fail fast</text>
+        <!-- Half-open -->
+        <rect x="260" y="12" width="160" height="60" rx="14" fill="#fff4e0" stroke="#e8910b" stroke-width="2.5"/>
+        <text x="340" y="37" font-size="14" text-anchor="middle" font-weight="800" fill="#b9710a">🟡 HALF-OPEN</text>
+        <text x="340" y="56" font-size="11.5" text-anchor="middle" fill="#b9710a">let one test call through</text>
+        <!-- arrows -->
+        <path d="M190,105 Q340,105 488,105" fill="none" stroke="#e5484d" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="340" y="98" font-size="11.5" text-anchor="middle" fill="#cf3036" font-weight="700">too many failures → trip</text>
+        <path d="M540,84 Q470,30 422,40" fill="none" stroke="#5b6478" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="500" y="35" font-size="11" text-anchor="middle" fill="#5b6478">after a wait</text>
+        <path d="M300,52 Q210,60 150,84" fill="none" stroke="#10a36e" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="205" y="52" font-size="11" text-anchor="middle" fill="#0c875b" font-weight="700">test ok → reset</text>
+        <path d="M360,72 Q400,95 430,110 Q470,120 488,118" fill="none" stroke="#e5484d" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="430" y="82" font-size="11" text-anchor="middle" fill="#cf3036">test fails → open again</text>
+        <text x="340" y="200" font-size="12.5" text-anchor="middle" fill="#5b6478">Failing fast (Open) protects both the caller and the struggling service.</text>
+      </svg>
+      <p class="cap">Circuit breaker states: Closed → (too many failures) → Open → (wait) → Half-Open → back to Closed or Open.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>The full toolbox (overview)</h2>
+    <div class="pgrid">
+      <div class="pcard" style="border-left-color:var(--red)">
+        <h4>🔌 Circuit Breaker</h4>
+        <p>Stop calling a failing service after N errors; fail fast, then retest.</p>
+        <p class="when"><b>Use when:</b> a downstream service may go down.</p>
+      </div>
+      <div class="pcard" style="border-left-color:var(--blue)">
+        <h4>🔁 Retry</h4>
+        <p>Retry a failed call a few times, with <b>backoff</b> (wait longer each time) + jitter. Only for <i>temporary</i> errors.</p>
+        <p class="when"><b>Use when:</b> failures are brief/transient (network blip).</p>
+      </div>
+      <div class="pcard" style="border-left-color:var(--green)">
+        <h4>🚢 Bulkhead</h4>
+        <p>Split resources into isolated pools, so one overloaded part can't drain everything.</p>
+        <p class="when"><b>Use when:</b> one client/feature could hog all threads.</p>
+      </div>
+      <div class="pcard" style="border-left-color:var(--purple)">
+        <h4>↩️ Compensating Transaction</h4>
+        <p>Undo the earlier steps of a multi-step job when a later step fails (there's no single rollback).</p>
+        <p class="when"><b>Use when:</b> a workflow spans many services.</p>
+      </div>
+      <div class="pcard" style="border-left-color:var(--amber)">
+        <h4>❤️ Health Endpoint Monitoring</h4>
+        <p>Expose a <code>/health</code> URL that an outside checker pings to see if the app is alive.</p>
+        <p class="when"><b>Use when:</b> always — load balancers rely on it.</p>
+      </div>
+      <div class="pcard" style="border-left-color:var(--purple)">
+        <h4>👑 Leader Election</h4>
+        <p>Pick ONE instance to be the coordinator, so tasks aren't done twice. Re-elect if it dies.</p>
+        <p class="when"><b>Use when:</b> only one worker should own a job.</p>
+      </div>
+      <div class="pcard" style="border-left-color:var(--pink,#e5487d)">
+        <h4>🌊 Queue-Based Load Leveling</h4>
+        <p>Put a <a href="../7-asynchronism/message-queues.html">queue</a> between sender and service to absorb spikes; the service drains at its own pace.</p>
+        <p class="when"><b>Use when:</b> traffic is bursty.</p>
+      </div>
+      <div class="pcard" style="border-left-color:var(--blue)">
+        <h4>🧑‍✈️ Scheduler Agent Supervisor</h4>
+        <p>A supervisor coordinates a set of steps across services and retries or compensates failed ones.</p>
+        <p class="when"><b>Use when:</b> long jobs must survive partial failure.</p>
+      </div>
+    </div>
+    <div class="analogy">💡 These often work together: a <b>Retry</b> handles a quick blip; if retries keep failing, the <b>Circuit Breaker</b> trips; a <b>Bulkhead</b> makes sure the trouble stays in one lane.</div>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=5_Bt_OEg0no" target="_blank" rel="noopener">The Circuit Breaker Pattern — Nick Chapsas</a> · <a href="https://www.youtube.com/watch?v=dJI2saoM5_k" target="_blank" rel="noopener">Circuit Breaker Pattern in Microservices</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p><b>Circuit Breaker</b> = stop calling a failing service (Closed → Open → Half-Open). <b>Retry</b> = try again with backoff, only for brief errors. <b>Bulkhead</b> = isolate resources so one failure stays contained. Combine them: retry the blip, trip the breaker on lasting failure, bulkhead to stop the spread.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="availability-and-high-availability-patterns.html">Availability &amp; HA Patterns</a> ·
+    <a href="security-patterns.html">Security Patterns</a> ·
+    <a href="../9-performance-antipatterns/performance-antipatterns.html">Performance Antipatterns</a> ·
+    <a href="../7-asynchronism/message-queues.html">Message Queues</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Name the 3 states of a circuit breaker and the moves between them.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Closed (normal) → too many failures → Open (block, fail fast) → after a wait → Half-Open (one test call) → ok resets to Closed, fail goes back to Open.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. Why must Retry use backoff, and only for transient errors?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Backoff avoids hammering a struggling service (retry storm). Retrying a permanent error just wastes calls and never succeeds.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. What does the Bulkhead pattern protect against?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ One overloaded feature/client using up all shared resources (threads, connections) and taking the whole app down.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Ship in a storm: bulkheads wall off the flood, the circuit breaker shuts a leaking pipe, retry bails a little water."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

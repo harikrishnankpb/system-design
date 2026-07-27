@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What is System Design?</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:48px 20px; background:var(--bg);
+    color:var(--ink); font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    line-height:1.7; display:flex; justify-content:center; font-size:17px;
+  }
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06);
+  }
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{
+    display:inline-grid; place-items:center; width:32px; height:32px; flex:none;
+    background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800;
+  }
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .analogy{
+    background:var(--blue-bg); border-left:5px solid var(--blue);
+    padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a;
+  }
+  .analogy b{color:var(--ink)}
+  code{
+    font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb;
+    border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em;
+  }
+  ul{margin:.5em 0; padding-left:1.3em}
+  li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  ol.steps{counter-reset:s; list-style:none; padding-left:0}
+  ol.steps > li{position:relative; padding:4px 0 4px 42px; margin:.4em 0}
+  ol.steps > li::before{counter-increment:s; content:counter(s); position:absolute; left:0; top:2px;
+    width:28px; height:28px; display:grid; place-items:center; background:var(--blue); color:#fff; border-radius:8px; font-weight:800; font-size:.9rem}
+  @media(max-width:620px){body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🧭 What is System Design?</h1>
+  <p class="sub">The blueprint of an app — how all the parts fit so it stays fast, reliable, and able to grow.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p><b>System design</b> is planning how to build a large app <i>before</i> writing code: what parts you need (servers, databases, caches, queues) and how they talk. The goal is a system that is <span class="pill q">fast</span>, <span class="pill v">reliable</span>, and can <span class="pill k">grow</span> without falling over.</p>
+  </div>
+
+  <div class="analogy">
+    🏗️ <b>Think of building a house.</b> You don't start laying bricks. First you draw a plan: how many rooms, where the water pipes go, where the doors are. System design is that plan — but for software used by millions of people.
+  </div>
+
+  <div class="card">
+    <h2><span class="num">1</span>Why it matters</h2>
+    <p>Writing code for <b>one user</b> is easy. The hard part is keeping the app working when <b>millions</b> of users hit it at once. When traffic grows, things break:</p>
+    <ul>
+      <li>The database gets too slow.</li>
+      <li>One server can't handle all the requests.</li>
+      <li>A single machine dies and the whole app goes down.</li>
+    </ul>
+    <p>System design is how we plan around these problems <span class="key">before</span> they happen.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>The main goals (the "-ilities")</h2>
+    <table>
+      <tr><th>Goal</th><th>Plain meaning</th></tr>
+      <tr><td><b>Scalability</b></td><td>Handle more users by adding more machines.</td></tr>
+      <tr><td><b>Availability</b></td><td>Stay up even when parts fail.</td></tr>
+      <tr><td><b>Performance</b></td><td>Answer fast (low delay).</td></tr>
+      <tr><td><b>Reliability</b></td><td>Give correct results, no lost data.</td></tr>
+      <tr><td><b>Maintainability</b></td><td>Easy to change and fix later.</td></tr>
+    </table>
+    <p>You can rarely max out all of them. System design is about smart <span class="pill new">trade-offs</span> — giving up a little of one to gain more of another.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>The parts you connect</h2>
+    <p>Almost every big system is built from the same small set of blocks. This roadmap has a note for each one:</p>
+    <div class="fig">
+      <svg viewBox="0 0 720 300" width="100%" font-family="Segoe UI, sans-serif">
+        <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker></defs>
+
+        <!-- user -->
+        <circle cx="55" cy="150" r="26" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="2"/>
+        <text x="55" y="156" font-size="22" text-anchor="middle">🧑</text>
+        <text x="55" y="195" font-size="12" text-anchor="middle" fill="#5b6478">User</text>
+
+        <!-- CDN/DNS -->
+        <rect x="110" y="128" width="90" height="44" rx="10" fill="#f0ecff" stroke="#7b5bf0" stroke-width="1.5"/>
+        <text x="155" y="149" font-size="12.5" text-anchor="middle" fill="#5b4bbf" font-weight="700">DNS + CDN</text>
+        <text x="155" y="164" font-size="10.5" text-anchor="middle" fill="#7b5bf0">find + cache</text>
+
+        <!-- load balancer -->
+        <rect x="228" y="128" width="88" height="44" rx="10" fill="#f0ecff" stroke="#7b5bf0" stroke-width="1.5"/>
+        <text x="272" y="149" font-size="12.5" text-anchor="middle" fill="#5b4bbf" font-weight="700">Load</text>
+        <text x="272" y="164" font-size="12.5" text-anchor="middle" fill="#5b4bbf" font-weight="700">Balancer</text>
+
+        <!-- servers -->
+        <rect x="360" y="96" width="96" height="36" rx="9" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.5"/>
+        <text x="408" y="119" font-size="12" text-anchor="middle" fill="#2a55d4" font-weight="700">Server A</text>
+        <rect x="360" y="168" width="96" height="36" rx="9" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.5"/>
+        <text x="408" y="191" font-size="12" text-anchor="middle" fill="#2a55d4" font-weight="700">Server B</text>
+
+        <!-- cache -->
+        <rect x="500" y="60" width="92" height="40" rx="9" fill="#fff4e0" stroke="#e8910b" stroke-width="1.5"/>
+        <text x="546" y="85" font-size="12" text-anchor="middle" fill="#b9710a" font-weight="700">⚡ Cache</text>
+
+        <!-- database -->
+        <rect x="500" y="130" width="92" height="40" rx="9" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.5"/>
+        <text x="546" y="155" font-size="12" text-anchor="middle" fill="#0c875b" font-weight="700">🗄️ Database</text>
+
+        <!-- queue + worker -->
+        <rect x="500" y="200" width="92" height="40" rx="9" fill="#fdeaf1" stroke="#e5487d" stroke-width="1.5"/>
+        <text x="546" y="220" font-size="11.5" text-anchor="middle" fill="#c02f63" font-weight="700">📨 Queue</text>
+        <text x="546" y="234" font-size="10" text-anchor="middle" fill="#e5487d">+ worker</text>
+
+        <!-- arrows -->
+        <line x1="81" y1="150" x2="108" y2="150" stroke="#3b6ef5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="200" y1="150" x2="226" y2="150" stroke="#3b6ef5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="316" y1="145" x2="358" y2="118" stroke="#3b6ef5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="316" y1="155" x2="358" y2="184" stroke="#3b6ef5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="456" y1="110" x2="498" y2="86" stroke="#3b6ef5" stroke-width="1.6" marker-end="url(#ar)"/>
+        <line x1="456" y1="114" x2="498" y2="146" stroke="#3b6ef5" stroke-width="1.6" marker-end="url(#ar)"/>
+        <line x1="456" y1="186" x2="498" y2="214" stroke="#3b6ef5" stroke-width="1.6" marker-end="url(#ar)"/>
+      </svg>
+      <p class="cap">A typical scalable system. Each box is a note in this roadmap.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>How to answer a design question</h2>
+    <p>In interviews (and real projects) follow these steps. Don't jump straight to boxes and arrows — start with the requirements.</p>
+    <ol class="steps">
+      <li><b>Clarify requirements.</b> What must it do (functional)? How fast / how many users (non-functional)? Agree the scope first.</li>
+      <li><b>Estimate the scale.</b> Rough math: users per day, reads vs writes, data size, requests per second. This decides everything later.</li>
+      <li><b>Define the API.</b> The main actions, e.g. <code>POST /tweet</code>, <code>GET /feed</code>.</li>
+      <li><b>Design the data model.</b> What tables/collections, and SQL or NoSQL?</li>
+      <li><b>Draw the high-level design.</b> Client → load balancer → servers → cache → database. The picture above.</li>
+      <li><b>Scale &amp; fix bottlenecks.</b> Add caching, replicas, sharding, queues. Talk about trade-offs.</li>
+    </ol>
+    <div class="analogy">💡 <b>Tip:</b> A good answer spends most time on steps 1–2. If you get the requirements and scale wrong, the fancy design won't matter.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>Back-of-the-envelope numbers</h2>
+    <p>You should be able to do quick math in your head. Handy facts:</p>
+    <ul>
+      <li><b>1 million</b> requests/day ≈ <b>12</b> requests/second (roughly).</li>
+      <li>Reading from <b>memory</b> is ~<b>100,000×</b> faster than reading from a <b>disk</b>. (This is why caching wins.)</li>
+      <li>1 char ≈ 1 byte · 1 typical DB row ≈ a few hundred bytes.</li>
+    </ul>
+    <p>Use these to size servers, caches, and storage.</p>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=xpDnVSmNFX0" target="_blank" rel="noopener">System Design Basics — Gaurav Sen</a> · <a href="https://www.youtube.com/watch?v=i53Gi_K3o7I" target="_blank" rel="noopener">20 System Design Concepts in 10 Minutes — NeetCode</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>System design = the <b>plan</b> for a big app. Aim for <span class="pill q">fast</span> + <span class="pill v">reliable</span> + <span class="pill k">scalable</span>, but you must trade one for another. To answer a question: <b>requirements → estimate → API → data → high-level design → scale.</b> Requirements first, boxes last.</p>
+  </div>
+
+  <div class="xref">🔗 Next: <a href="../1-fundamentals/performance-vs-scalability.html">Performance vs Scalability</a> ·
+    <a href="../1-fundamentals/availability-vs-consistency-cap.html">CAP Theorem</a> ·
+    <a href="../4-traffic-and-app-layer/load-balancers.html">Load Balancer</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. What is the goal of system design in one line?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Plan a big app so it stays fast, reliable, and can grow — by making smart trade-offs.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. What are the 6 steps to answer a design question?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Requirements → Estimate scale → API → Data model → High-level design → Scale &amp; fix bottlenecks.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. Why can't you max out every "-ility" at once?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ They conflict — e.g. more consistency can cost availability. Design is choosing trade-offs.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Blueprint before bricks — Requirements → Estimate → API → Data → Design → Scale (READDS)."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

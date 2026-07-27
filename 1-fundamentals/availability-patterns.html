@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Availability Patterns</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🛡️ Availability Patterns</h1>
+  <p class="sub">Availability = the share of time the system is <b>up and answering</b>. Here is how we keep it high, and the simple math behind it.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p>To stay up when a part dies, use two patterns: <span class="pill k">fail-over</span> (a backup takes over) and <span class="pill p">replication</span> (keep copies of the data). We measure uptime in <b>"nines"</b> (99.9%, 99.99%…). And a key rule: parts <b>in sequence multiply</b> (availability drops), parts <b>in parallel add redundancy</b> (availability rises).</p>
+  </div>
+
+  <div class="analogy">🔦 <b>Like keeping a torch always working.</b> Fail-over = carry a <b>spare torch</b> that switches on the instant the first dies. Replication = keep <b>spare batteries</b> (copies of what matters) so you never lose the light. Two backups side by side almost never <i>both</i> fail at once.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>Fail-over: a backup takes over</h2>
+    <p>Run more than one server. If the working one dies, another steps in. There are two styles:</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 210" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="ag" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+          <marker id="ap" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7b5bf0"/></marker>
+        </defs>
+        <!-- ACTIVE-PASSIVE -->
+        <text x="30" y="22" font-size="13" font-weight="800" fill="#1d2433">Active–Passive</text>
+        <text x="34" y="98" font-size="22">🧑</text>
+        <line x1="60" y1="90" x2="102" y2="86" stroke="#10a36e" stroke-width="2" marker-end="url(#ag)"/>
+        <rect x="104" y="64" width="122" height="46" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="165" y="83" font-size="12.5" text-anchor="middle" font-weight="700" fill="#0c875b">🟢 Active</text>
+        <text x="165" y="100" font-size="11" text-anchor="middle" fill="#0c875b">serving all traffic</text>
+        <rect x="104" y="140" width="122" height="46" rx="10" fill="#fff4e0" stroke="#e8910b" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="165" y="159" font-size="12.5" text-anchor="middle" font-weight="700" fill="#b9710a">🟡 Passive</text>
+        <text x="165" y="176" font-size="11" text-anchor="middle" fill="#b9710a">standby, silent</text>
+        <line x1="165" y1="110" x2="165" y2="140" stroke="#8a93a8" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <text x="250" y="129" font-size="12" fill="#5b6478">❤️ heartbeat</text>
+        <text x="250" y="146" font-size="10.5" fill="#5b6478">no beat → passive</text>
+        <text x="250" y="160" font-size="10.5" fill="#5b6478">takes over</text>
+        <!-- divider -->
+        <line x1="360" y1="20" x2="360" y2="192" stroke="#e2e6f0" stroke-width="2"/>
+        <!-- ACTIVE-ACTIVE -->
+        <text x="392" y="22" font-size="13" font-weight="800" fill="#1d2433">Active–Active</text>
+        <text x="392" y="130" font-size="22">🧑</text>
+        <line x1="418" y1="122" x2="452" y2="122" stroke="#7b5bf0" stroke-width="2" marker-end="url(#ap)"/>
+        <rect x="454" y="100" width="60" height="44" rx="10" fill="#f0ecff" stroke="#7b5bf0" stroke-width="2"/>
+        <text x="484" y="127" font-size="12" text-anchor="middle" font-weight="800" fill="#5b4bbf">LB</text>
+        <rect x="560" y="64" width="120" height="44" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="620" y="90" font-size="12" text-anchor="middle" font-weight="700" fill="#0c875b">🟢 Active</text>
+        <rect x="560" y="138" width="120" height="44" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="620" y="164" font-size="12" text-anchor="middle" font-weight="700" fill="#0c875b">🟢 Active</text>
+        <line x1="514" y1="116" x2="558" y2="92" stroke="#10a36e" stroke-width="2" marker-end="url(#ag)"/>
+        <line x1="514" y1="128" x2="558" y2="156" stroke="#10a36e" stroke-width="2" marker-end="url(#ag)"/>
+        <text x="620" y="200" font-size="10.5" text-anchor="middle" fill="#5b6478">both serve &amp; share load</text>
+      </svg>
+      <p class="cap">Active–Passive: one works, one waits and watches the <b>heartbeat</b>. Active–Active: both work and split the load.</p>
+    </div>
+
+    <div class="two">
+      <div class="box box-good">
+        <h4>🟡 Active–Passive (hot standby)</h4>
+        <p>Only the active serves. The passive stays in sync and listens for a <span class="key">heartbeat</span>. If beats stop, it <b>takes over</b> the address and resumes.</p>
+        <p><span class="bad">Trade-off:</span> a short gap during switch-over; the spare sits idle (paying for unused power).</p>
+      </div>
+      <div class="box box-good">
+        <h4>🟢 Active–Active</h4>
+        <p>Both serve at the same time and <b>share the load</b> (behind a <a href="../4-traffic-and-app-layer/load-balancers.html">load balancer</a>). If one dies, the other just keeps going.</p>
+        <p><span class="bad">Trade-off:</span> harder to keep data in sync; each must be big enough to carry the load <b>alone</b> if the other fails.</p>
+      </div>
+    </div>
+    <div class="analogy">⚠️ <b>Watch out:</b> fail-over adds hardware and complexity. And if the active dies <i>before</i> its newest data reached the backup, that data can be <b>lost</b>. This is where <a href="../5-databases/replication.html">replication</a> comes in.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Replication: keep copies of the data</h2>
+    <p>Fail-over is useless if the backup has no data. <span class="key">Replication</span> keeps extra copies so a dead machine does not lose your data. Two common shapes:</p>
+    <ul>
+      <li><span class="pill k">Master–Slave</span>: one <b>master</b> takes writes; <b>slaves</b> copy it and serve reads. If the master dies, a slave is promoted.</li>
+      <li><span class="pill p">Master–Master</span>: <b>two masters</b> both take writes and copy to each other. More available, but you must resolve write conflicts.</li>
+    </ul>
+    <p>This is a big topic on its own — see the full <a href="../5-databases/replication.html">Replication</a> note for how it works and its trade-offs.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Availability in numbers: the "nines"</h2>
+    <p>Availability is written as a percentage of uptime. Each extra <b>9</b> means about <b>10× less</b> downtime — and is much harder to reach.</p>
+    <table>
+      <tr><th>Availability</th><th>Nickname</th><th>Down per year</th><th>Down per month</th></tr>
+      <tr><td>99%</td><td>two nines</td><td>~3.65 days</td><td>~7.2 hours</td></tr>
+      <tr><td><span class="pill k">99.9%</span></td><td>three nines</td><td><b>~8.76 hours</b></td><td>~43.8 min</td></tr>
+      <tr><td><span class="pill k">99.99%</span></td><td>four nines</td><td><b>~52.6 min</b></td><td>~4.38 min</td></tr>
+      <tr><td><span class="pill v">99.999%</span></td><td>five nines</td><td><b>~5.26 min</b></td><td>~26 sec</td></tr>
+    </table>
+    <div class="analogy">💡 A jump from 99.9% to 99.99% cuts yearly downtime from <b>~8.76 hours</b> to <b>~52 minutes</b>. Each nine costs a lot more money and effort, so pick the level the business actually needs.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>Availability in sequence vs in parallel</h2>
+    <p>A system is made of parts, and each part has its own availability. How they are wired changes the <b>total</b>:</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 300" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="sg" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+        </defs>
+        <!-- SEQUENCE -->
+        <text x="40" y="26" font-size="13.5" font-weight="800" fill="#1d2433">① In SEQUENCE — <tspan fill="#cf3036">both</tspan> must work</text>
+        <text x="52" y="82" font-size="12" text-anchor="middle" fill="#5b6478" font-weight="700">in</text>
+        <line x1="68" y1="76" x2="146" y2="76" stroke="#10a36e" stroke-width="2" marker-end="url(#sg)"/>
+        <rect x="150" y="52" width="112" height="48" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="206" y="72" font-size="12.5" text-anchor="middle" font-weight="700" fill="#0c875b">Service A</text>
+        <text x="206" y="90" font-size="12" text-anchor="middle" fill="#0c875b">99.9%</text>
+        <line x1="262" y1="76" x2="348" y2="76" stroke="#10a36e" stroke-width="2" marker-end="url(#sg)"/>
+        <rect x="352" y="52" width="112" height="48" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="408" y="72" font-size="12.5" text-anchor="middle" font-weight="700" fill="#0c875b">Service B</text>
+        <text x="408" y="90" font-size="12" text-anchor="middle" fill="#0c875b">99.9%</text>
+        <line x1="464" y1="76" x2="544" y2="76" stroke="#10a36e" stroke-width="2" marker-end="url(#sg)"/>
+        <text x="556" y="72" font-size="12.5" font-weight="800" fill="#0c875b">served ✅</text>
+        <text x="556" y="91" font-size="12.5" font-weight="800" fill="#cf3036">= 99.8% ↓</text>
+        <text x="350" y="128" font-size="12" text-anchor="middle" fill="#5b6478">Multiply them → total is <tspan fill="#cf3036" font-weight="700">lower</tspan> than either part alone.</text>
+        <!-- separator -->
+        <line x1="40" y1="150" x2="660" y2="150" stroke="#e2e6f0" stroke-width="1.5"/>
+        <!-- PARALLEL -->
+        <text x="40" y="182" font-size="13.5" font-weight="800" fill="#1d2433">② In PARALLEL — only <tspan fill="#0c875b">one</tspan> must work (backup)</text>
+        <text x="52" y="242" font-size="12" text-anchor="middle" fill="#5b6478" font-weight="700">in</text>
+        <line x1="66" y1="236" x2="206" y2="216" stroke="#10a36e" stroke-width="2" marker-end="url(#sg)"/>
+        <line x1="66" y1="236" x2="206" y2="272" stroke="#10a36e" stroke-width="2" marker-end="url(#sg)"/>
+        <rect x="210" y="196" width="118" height="42" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="269" y="214" font-size="12" text-anchor="middle" font-weight="700" fill="#0c875b">Service A</text>
+        <text x="269" y="230" font-size="11.5" text-anchor="middle" fill="#0c875b">99.9%</text>
+        <rect x="210" y="252" width="118" height="42" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="269" y="270" font-size="12" text-anchor="middle" font-weight="700" fill="#0c875b">Service B</text>
+        <text x="269" y="286" font-size="11.5" text-anchor="middle" fill="#0c875b">99.9%</text>
+        <line x1="328" y1="216" x2="540" y2="238" stroke="#10a36e" stroke-width="2" marker-end="url(#sg)"/>
+        <line x1="328" y1="272" x2="540" y2="240" stroke="#10a36e" stroke-width="2" marker-end="url(#sg)"/>
+        <text x="556" y="236" font-size="12.5" font-weight="800" fill="#0c875b">served ✅</text>
+        <text x="556" y="255" font-size="12" font-weight="800" fill="#0c875b">= 99.9999% ↑</text>
+      </svg>
+      <p class="cap">Same two parts, different wiring: chained they <span class="bad">drop</span> to 99.8%; as backups they <span class="good">rise</span> to 99.9999%.</p>
+    </div>
+
+    <table>
+      <tr><th>Wiring</th><th>Formula (two parts A, B)</th><th>Example (both 99.9%)</th></tr>
+      <tr><td><span class="pill new">In sequence</span> (both needed)</td><td><code>A × B</code></td><td>0.999 × 0.999 = <b>99.8%</b> ↓</td></tr>
+      <tr><td><span class="pill v">In parallel</span> (either works)</td><td><code>1 − (1 − A) × (1 − B)</code></td><td>1 − (0.001 × 0.001) = <b>99.9999%</b> ↑</td></tr>
+    </table>
+    <p><b>Takeaway:</b> every part you add <b>in the request path</b> (sequence) can only <i>lower</i> availability, so keep the chain short. Adding a <b>backup in parallel</b> (redundancy) <i>raises</i> it — that is exactly what fail-over does.</p>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=d-Bfi5qywFo" target="_blank" rel="noopener">Active-Active vs Active-Passive for High Availability — Hussein Nasser</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>Keep systems up with <b>fail-over</b> (active-passive = hot standby + heartbeat; active-active = both serve &amp; share load) and <b>replication</b> (master-slave, master-master). Measure uptime in <b>nines</b>: 99.9% ≈ 8.76 h/yr, 99.99% ≈ 52.6 min/yr, 99.999% ≈ 5.26 min/yr. Math: <b>sequence multiplies</b> (A×B, lower), <b>parallel adds redundancy</b> (1−(1−A)(1−B), higher).</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="availability-vs-consistency-cap.html">CAP Theorem</a> ·
+    <a href="consistency-patterns.html">Consistency Patterns</a> ·
+    <a href="../5-databases/replication.html">Replication</a> ·
+    <a href="../4-traffic-and-app-layer/load-balancers.html">Load Balancers</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Active-passive vs active-active — the difference?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Active-passive: one serves, a standby waits and takes over on failure (via heartbeat). Active-active: both serve and share the load.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. About how much yearly downtime is "three nines" (99.9%)?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ About 8.76 hours per year. (99.99% ≈ 52.6 min; 99.999% ≈ 5.26 min.)</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. Two 99.9% parts: in sequence vs in parallel — the totals and formulas?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Sequence = A×B = 99.8% (lower). Parallel = 1−(1−A)(1−B) = 99.9999% (higher).</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Chain = weaker (multiply). Backup = stronger (both must fail)."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

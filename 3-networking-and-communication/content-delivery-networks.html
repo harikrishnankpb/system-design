@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Delivery Network (CDN)</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🌍 Content Delivery Network (CDN)</h1>
+  <p class="sub">A worldwide network of servers that keep <b>copies</b> of your static files close to users — so pages load faster and your main server does less work.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p>A <b>CDN</b> is a set of <span class="pill v">edge servers</span> spread across the world. They cache your <b>static files</b> (images, CSS, JS, video) near users. So instead of every request crossing the planet to your one <span class="pill k">origin</span> server, users get files from a <b>nearby</b> edge → <b>lower latency</b>, <b>less origin load</b>, and it <b>absorbs traffic spikes</b>.</p>
+  </div>
+
+  <div class="analogy">🏬 <b>Like local shops instead of one big far warehouse.</b> If everyone bought from a single warehouse across the country, delivery would be slow and the warehouse would be swamped. Put a small shop in every city holding the popular items, and most people get what they need quickly from nearby.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>The idea: bring files closer</h2>
+    <p>Data still travels at a limited speed. A user far from your server waits longer for every file. A CDN fixes this by keeping <b>copies</b> at many <span class="key">edge locations</span> and sending each user to the closest one.</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 760 360" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arg" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+          <marker id="argrey" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#9aa3b8"/></marker>
+        </defs>
+        <text x="300" y="16" font-size="11" fill="#8a93a8" text-anchor="middle">origin → edges: copies pushed / pulled once</text>
+        <!-- origin far left -->
+        <rect x="30" y="140" width="130" height="84" rx="14" fill="#fff4e0" stroke="#e8910b" stroke-width="2.2"/>
+        <text x="95" y="172" font-size="13" font-weight="800" fill="#b9710a" text-anchor="middle">🗄️ Origin</text>
+        <text x="95" y="191" font-size="10.5" fill="#a5793a" text-anchor="middle">your 1 server</text>
+        <text x="95" y="207" font-size="10" fill="#a5793a" text-anchor="middle">far from most users</text>
+        <!-- edges -->
+        <rect x="430" y="25" width="140" height="56" rx="12" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="500" y="50" font-size="12.5" font-weight="800" fill="#0c875b" text-anchor="middle">⚡ Edge · EU</text>
+        <text x="500" y="68" font-size="10" fill="#0c875b" text-anchor="middle">has a copy</text>
+        <rect x="430" y="145" width="140" height="56" rx="12" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="500" y="170" font-size="12.5" font-weight="800" fill="#0c875b" text-anchor="middle">⚡ Edge · US</text>
+        <text x="500" y="188" font-size="10" fill="#0c875b" text-anchor="middle">has a copy</text>
+        <rect x="430" y="265" width="140" height="56" rx="12" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="500" y="290" font-size="12.5" font-weight="800" fill="#0c875b" text-anchor="middle">⚡ Edge · Asia</text>
+        <text x="500" y="308" font-size="10" fill="#0c875b" text-anchor="middle">has a copy</text>
+        <!-- users -->
+        <text x="665" y="46" font-size="19" text-anchor="middle">🧑🧑</text>
+        <text x="665" y="66" font-size="10.5" fill="#5b6478" text-anchor="middle">Europe</text>
+        <text x="665" y="166" font-size="19" text-anchor="middle">🧑🧑</text>
+        <text x="665" y="186" font-size="10.5" fill="#5b6478" text-anchor="middle">US</text>
+        <text x="665" y="286" font-size="19" text-anchor="middle">🧑🧑</text>
+        <text x="665" y="306" font-size="10.5" fill="#5b6478" text-anchor="middle">Asia</text>
+        <!-- origin -> edges (grey dashed = copies) -->
+        <line x1="162" y1="168" x2="428" y2="55" stroke="#9aa3b8" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#argrey)"/>
+        <line x1="162" y1="182" x2="428" y2="173" stroke="#9aa3b8" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#argrey)"/>
+        <line x1="162" y1="196" x2="428" y2="291" stroke="#9aa3b8" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#argrey)"/>
+        <!-- users -> edges (green = near/fast) -->
+        <line x1="645" y1="50" x2="574" y2="53" stroke="#10a36e" stroke-width="2.2" marker-end="url(#arg)"/>
+        <line x1="645" y1="170" x2="574" y2="173" stroke="#10a36e" stroke-width="2.2" marker-end="url(#arg)"/>
+        <line x1="645" y1="290" x2="574" y2="293" stroke="#10a36e" stroke-width="2.2" marker-end="url(#arg)"/>
+        <text x="610" y="118" font-size="10.5" fill="#0c875b" text-anchor="middle" font-weight="700">short = fast ⚡</text>
+      </svg>
+      <p class="cap">Each user talks to a <b>nearby edge</b> (short green hops). The far <b>origin</b> only sends each file once to fill the edges (grey). Most requests never reach the origin.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Push CDN vs Pull CDN</h2>
+    <p>How does content get onto the edge servers? Two ways:</p>
+    <div class="two">
+      <div class="box box-good">
+        <h4>📤 Push CDN</h4>
+        <p><b>You upload</b> ("push") files to the CDN yourself. They sit on the edges, ready before anyone asks.</p>
+        <p>When content changes, <span class="bad">you must push again</span>. Best for sites that <b>change rarely</b> or big files you control (downloads, releases).</p>
+      </div>
+      <div class="box box-good">
+        <h4>📥 Pull CDN</h4>
+        <p>The CDN <b>fetches from your origin</b> on the <b>first</b> request, then caches it for a <span class="pill k">TTL</span>. You just point URLs at the CDN.</p>
+        <p>Only the <span class="bad">first</span> user is a little slow; the rest are fast. Less work for you. Best for <b>busy, changing</b> sites (most CDNs work this way).</p>
+      </div>
+    </div>
+    <table>
+      <tr><th>Question</th><th>📤 Push</th><th>📥 Pull</th></tr>
+      <tr><td>Who puts files on edges?</td><td>You upload them</td><td>CDN fetches on first request</td></tr>
+      <tr><td>First request speed</td><td>Already there → fast</td><td>Slower (fetch, then cache)</td></tr>
+      <tr><td>On content change</td><td>You must re-push</td><td>Auto re-fetch when TTL ends</td></tr>
+      <tr><td>Work for you</td><td>More (you manage it)</td><td>Less (CDN manages it)</td></tr>
+      <tr><td>Best for</td><td>Small / rarely-changing sites</td><td>Busy sites, lots of content</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Why teams love CDNs</h2>
+    <ul>
+      <li><span class="pill v">Low latency:</span> files come from nearby → pages feel fast everywhere.</li>
+      <li><span class="pill v">Less bandwidth cost:</span> the CDN serves most traffic, so you pay less for your origin's data.</li>
+      <li><span class="pill v">Absorbs spikes:</span> a sudden rush (a viral post, a sale) hits the edges, not your one server.</li>
+      <li><span class="pill v">More reliable:</span> if one edge or region has trouble, users are routed to another.</li>
+      <li><span class="pill v">Security shield:</span> big CDNs also block bad traffic and soak up <b>DDoS</b> attacks (floods of fake requests).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>The trade-offs (when NOT to lean on it)</h2>
+    <div class="two">
+      <div class="box box-bad">
+        <h4>⚠️ Stale content</h4>
+        <p>An edge serves its cached copy until the <b>TTL</b> ends. So a change can take a while to reach everyone. You "bust" the cache to force an update.</p>
+      </div>
+      <div class="box box-bad">
+        <h4>⚠️ Not for live/personal data</h4>
+        <p>CDNs shine for <b>static, shared</b> files. They are a poor fit for <b>highly dynamic</b> or <b>per-user</b> data (your bank balance, a live cart) that changes on every request.</p>
+      </div>
+    </div>
+    <p style="margin-top:12px">Also: a CDN is an <b>extra service to pay for and configure</b>. For a tiny site with local users, it may not be worth it.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>Popular CDNs</h2>
+    <table>
+      <tr><th>CDN</th><th>Known for</th></tr>
+      <tr><td><span class="pill k">Cloudflare</span></td><td>Huge free tier, strong security / DDoS protection, easy setup.</td></tr>
+      <tr><td><span class="pill k">Akamai</span></td><td>One of the oldest and largest, with a massive edge network.</td></tr>
+      <tr><td><span class="pill k">Amazon CloudFront</span></td><td>AWS's CDN, tightly linked to S3 and other AWS services.</td></tr>
+      <tr><td><span class="pill k">Fastly</span></td><td>Very fast cache updates, popular for dynamic and API traffic.</td></tr>
+    </table>
+    <div class="analogy">🔗 A CDN sits <b>in front of</b> your system, much like a <a href="../4-traffic-and-app-layer/load-balancers.html">load balancer</a> spreads traffic across your servers. Both are forms of <a href="../6-caching/types-of-caching.html">caching</a> and traffic control — see <a href="../6-caching/caching-strategies.html">Caching Strategies</a> for how the TTL and cache-busting fit in.</div>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=b4_6thkYZXs" target="_blank" rel="noopener">What is a CDN? — Gaurav Sen</a> · <a href="https://www.youtube.com/watch?v=Bsq5cKkS33I" target="_blank" rel="noopener">What is a Content Delivery Network (CDN)? — IBM Technology</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>A CDN keeps <b>copies of static files</b> on <b>edge servers</b> worldwide, so users get them from <b>nearby</b> → faster + less origin load + spike protection. <span class="pill v">Push</span> = you upload first (rare-change sites). <span class="pill q">Pull</span> = CDN fetches on first request and caches for a TTL (busy sites). Downside: content can be <b>stale until the TTL</b>, and it's a <b>poor fit for live, per-user data</b>. Big names: Cloudflare, Akamai, CloudFront, Fastly.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="../4-traffic-and-app-layer/load-balancers.html">Load Balancers</a> ·
+    <a href="dns.html">DNS</a> ·
+    <a href="../6-caching/types-of-caching.html">Types of Caching</a> ·
+    <a href="../6-caching/caching-strategies.html">Caching Strategies</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Push vs Pull — which one fetches from the origin on the first request?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Pull CDN. The first user triggers a fetch from your origin; the CDN then caches it for the TTL. Push = you upload files ahead of time.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. Name one kind of data a CDN is a poor fit for.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Highly dynamic or per-user data (bank balance, live cart) that changes on every request. CDNs are best for static, shared files.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. Give two benefits of using a CDN.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Any two of: lower latency (files are nearby), less origin load / bandwidth cost, absorbs traffic spikes, better reliability, DDoS protection.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"CDN = <b>C</b>opies <b>D</b>elivered <b>N</b>earby. Pull is lazy (fetch on demand); Push is eager (you upload first)."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

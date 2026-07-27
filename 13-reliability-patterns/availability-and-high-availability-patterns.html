@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Availability &amp; High Availability Patterns</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .pgrid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:10px 0}
+  .pcard{background:#fafbff; border:1px solid var(--line); border-left:4px solid var(--green); border-radius:12px; padding:13px 15px}
+  .pcard h4{margin:0 0 4px; font-size:1.0rem; display:flex; align-items:center; gap:7px}
+  .pcard p{margin:.2em 0; font-size:.9rem}
+  @media(max-width:620px){.pgrid{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🟢 Availability &amp; High Availability Patterns</h1>
+  <p class="sub">Ways to keep the system reachable for users — even under heavy load or when whole regions fail.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p><b>Availability</b> = the system answers when users need it. These patterns spread copies across <span class="pill v">regions</span>, <span class="pill q">smooth out spikes</span>, and stop one failure taking everything down. Key ideas: <b>Deployment Stamps</b>, <b>Geodes</b>, and <b>Throttling</b>.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">1</span>Star idea: copies close to users (Geodes)</h2>
+    <p>Run the SAME full deployment in several regions. Every copy is active and can serve any user, but users are sent to the <span class="pill v">nearest</span> one → low latency and, if one region dies, the others still serve.</p>
+    <div class="fig">
+      <svg viewBox="0 0 680 180" width="100%" font-family="Segoe UI, sans-serif">
+        <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker></defs>
+        <ellipse cx="340" cy="90" rx="150" ry="60" fill="#eef4ff" stroke="#c7d2f3" stroke-width="1.5"/>
+        <text x="340" y="94" font-size="12" text-anchor="middle" fill="#8a93a8">🌍 the world</text>
+        <!-- region copies -->
+        <rect x="70" y="30" width="110" height="42" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.6"/>
+        <text x="125" y="48" font-size="11.5" text-anchor="middle" font-weight="700" fill="#0c875b">🇺🇸 US copy</text>
+        <text x="125" y="63" font-size="9.5" text-anchor="middle" fill="#0c875b">full app + data</text>
+        <rect x="500" y="30" width="110" height="42" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.6"/>
+        <text x="555" y="48" font-size="11.5" text-anchor="middle" font-weight="700" fill="#0c875b">🇪🇺 EU copy</text>
+        <text x="555" y="63" font-size="9.5" text-anchor="middle" fill="#0c875b">full app + data</text>
+        <rect x="285" y="120" width="110" height="42" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.6"/>
+        <text x="340" y="138" font-size="11.5" text-anchor="middle" font-weight="700" fill="#0c875b">🇮🇳 Asia copy</text>
+        <text x="340" y="153" font-size="9.5" text-anchor="middle" fill="#0c875b">full app + data</text>
+        <text x="40" y="100" font-size="20">🧑</text>
+        <line x1="58" y1="95" x2="90" y2="72" stroke="#10a36e" stroke-width="1.8" marker-end="url(#ar)"/>
+        <text x="640" y="100" font-size="20">🧑</text>
+        <line x1="638" y1="95" x2="590" y2="72" stroke="#10a36e" stroke-width="1.8" marker-end="url(#ar)"/>
+      </svg>
+      <p class="cap">Geodes = geographical nodes: identical active copies; each user hits the closest.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>The patterns (overview)</h2>
+    <div class="pgrid">
+      <div class="pcard"><h4>🌍 Geodes</h4><p>Identical active deployments in many regions; users hit the nearest.</p></div>
+      <div class="pcard"><h4>🧩 Deployment Stamps</h4><p>Deploy many independent copies ("stamps"), each serving a slice of users; scale by adding stamps.</p></div>
+      <div class="pcard" style="border-left-color:var(--amber)"><h4>🚏 Throttling</h4><p>Limit how much each client can use, so heavy users can't starve the rest. <a href="../14-extras/rate-limiting.html">Related →</a></p></div>
+      <div class="pcard" style="border-left-color:var(--blue)"><h4>🌊 Queue-Based Load Leveling</h4><p>A queue absorbs spikes; the service drains steadily.</p></div>
+      <div class="pcard" style="border-left-color:var(--amber)"><h4>❤️ Health Endpoint Monitoring</h4><p>Expose <code>/health</code> so load balancers route away from sick instances.</p></div>
+      <div class="pcard" style="border-left-color:var(--red)"><h4>🚢 Bulkhead</h4><p>Isolate resources so one overload can't sink everything. <a href="resiliency-patterns.html">More →</a></p></div>
+      <div class="pcard" style="border-left-color:var(--red)"><h4>🔌 Circuit Breaker</h4><p>Stop calling a failing service to protect the whole system. <a href="resiliency-patterns.html">More →</a></p></div>
+    </div>
+    <div class="analogy">💡 <b>Deployment Stamps vs Geodes:</b> stamps = many copies to scale &amp; isolate groups of users (often same region); geodes = copies spread around the <b>world</b> for low latency and regional failover.</div>
+  </div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p><b>Geodes</b> = identical active copies worldwide, nearest serves you. <b>Deployment Stamps</b> = many independent copies, each serving a user slice. <b>Throttling</b> = cap each client to keep the system up. Plus queue leveling, health checks, bulkhead, and circuit breaker for staying available under stress.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="resiliency-patterns.html">Resiliency Patterns</a> ·
+    <a href="security-patterns.html">Security Patterns</a> ·
+    <a href="../1-fundamentals/availability-patterns.html">Availability Patterns (basics)</a> ·
+    <a href="../14-extras/rate-limiting.html">Rate Limiting</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. What are Geodes and why use them?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Identical active deployments in many regions; users hit the nearest. Gives low latency worldwide and survives a whole region failing.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. Deployment Stamps vs Geodes?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Stamps = many independent copies each serving a slice of users (scale + isolation). Geodes = copies spread globally for latency + regional failover.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. How does Throttling protect availability?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ It caps each client's resource use so a few heavy users (or an attack) can't overload the system and take it down for everyone.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Same shop in every city (geodes), split the crowd into lanes (stamps), and cap the greedy (throttle)."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

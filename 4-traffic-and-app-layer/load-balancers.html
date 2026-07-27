@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Load Balancer</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🎚️ Load Balancer</h1>
+  <p class="sub">A traffic cop that spreads incoming requests across many servers, so no single server is overwhelmed.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p>A <b>load balancer (LB)</b> sits in front of your servers and shares traffic among them. It gives you <span class="pill k">scale</span> (add more servers), <span class="pill v">reliability</span> (skip dead servers), and a <b>single stable address</b> for clients.</p>
+  </div>
+
+  <div class="analogy">🏪 <b>Like a checkout manager in a busy shop.</b> Instead of everyone crowding one till, the manager sends each customer to a free till. If one till closes, they just stop sending people there.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>Why you need one</h2>
+    <ul>
+      <li><b>Scale:</b> one server can only handle so many users. Add more servers and the LB shares the load.</li>
+      <li><b>No single point of failure:</b> if a server dies, the LB stops sending traffic to it (via <span class="key">health checks</span>).</li>
+      <li><b>One address:</b> clients talk to the LB only; you can add/remove servers behind it freely.</li>
+      <li><b>Extras:</b> it can also do SSL/TLS, compression, and block bad traffic.</li>
+    </ul>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 260" width="100%" font-family="Segoe UI, sans-serif">
+        <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker>
+          <marker id="arg" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker></defs>
+        <!-- users -->
+        <text x="45" y="60" font-size="24" text-anchor="middle">🧑</text>
+        <text x="45" y="130" font-size="24" text-anchor="middle">🧑</text>
+        <text x="45" y="200" font-size="24" text-anchor="middle">🧑</text>
+        <!-- LB -->
+        <rect x="250" y="95" width="120" height="70" rx="14" fill="#f0ecff" stroke="#7b5bf0" stroke-width="2.5"/>
+        <text x="310" y="125" font-size="14" text-anchor="middle" font-weight="800" fill="#5b4bbf">Load</text>
+        <text x="310" y="145" font-size="14" text-anchor="middle" font-weight="800" fill="#5b4bbf">Balancer</text>
+        <!-- servers -->
+        <rect x="520" y="35" width="130" height="48" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="585" y="64" font-size="12.5" text-anchor="middle" font-weight="700" fill="#0c875b">🖥️ Server 1</text>
+        <rect x="520" y="106" width="130" height="48" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="585" y="135" font-size="12.5" text-anchor="middle" font-weight="700" fill="#0c875b">🖥️ Server 2</text>
+        <rect x="520" y="177" width="130" height="48" rx="10" fill="#fdecec" stroke="#e5484d" stroke-width="1.8" stroke-dasharray="6 4"/>
+        <text x="585" y="200" font-size="12.5" text-anchor="middle" font-weight="700" fill="#cf3036">🖥️ Server 3</text>
+        <text x="585" y="216" font-size="10" text-anchor="middle" fill="#cf3036">❌ down (skipped)</text>
+        <!-- arrows user->LB -->
+        <line x1="66" y1="55" x2="248" y2="112" stroke="#3b6ef5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="66" y1="128" x2="248" y2="128" stroke="#3b6ef5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="66" y1="198" x2="248" y2="148" stroke="#3b6ef5" stroke-width="2" marker-end="url(#ar)"/>
+        <!-- arrows LB->servers -->
+        <line x1="372" y1="115" x2="518" y2="60" stroke="#10a36e" stroke-width="2" marker-end="url(#arg)"/>
+        <line x1="372" y1="130" x2="518" y2="130" stroke="#10a36e" stroke-width="2" marker-end="url(#arg)"/>
+      </svg>
+      <p class="cap">The LB shares users across healthy servers and skips the dead one.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>How it decides where to send (algorithms)</h2>
+    <table>
+      <tr><th>Method</th><th>How it picks a server</th><th>Good when</th></tr>
+      <tr><td><b>Round Robin</b></td><td>Take turns: 1, 2, 3, 1, 2, 3…</td><td>Servers are equal, requests are similar.</td></tr>
+      <tr><td><b>Weighted Round Robin</b></td><td>Stronger servers get more turns.</td><td>Servers have different power.</td></tr>
+      <tr><td><b>Least Connections</b></td><td>Send to the server with the fewest active requests.</td><td>Requests take uneven time.</td></tr>
+      <tr><td><b>Least Response Time</b></td><td>Send to the fastest-replying server.</td><td>You care about speed.</td></tr>
+      <tr><td><b>IP Hash</b></td><td>Hash the client IP → always same server.</td><td>You need the same user on the same server.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Layer 4 vs Layer 7</h2>
+    <p>LBs work at different levels of the <a href="../14-extras/osi-model.html">OSI model</a>:</p>
+    <div class="two">
+      <div class="box box-good">
+        <h4>🔌 Layer 4 (Transport)</h4>
+        <p>Looks only at <b>IP + port</b>. Doesn't read the message. <span class="good">Very fast, simple.</span></p>
+        <p>Can't route by URL or cookie. Works for any TCP/UDP traffic.</p>
+      </div>
+      <div class="box box-good">
+        <h4>🧠 Layer 7 (Application)</h4>
+        <p>Reads the <b>HTTP</b> content: URL, headers, cookies. <span class="good">Smart routing</span> (e.g. <code>/images</code> → image servers).</p>
+        <p>A bit slower; can also do SSL, caching, sticky sessions.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>Making the LB itself reliable</h2>
+    <p>The LB must not become the new single point of failure. So you run <b>two or more</b>:</p>
+    <ul>
+      <li><span class="pill v">Active–Passive:</span> one LB works, a backup waits. If the active dies, the passive takes over.</li>
+      <li><span class="pill q">Active–Active:</span> both LBs work at the same time and share the load.</li>
+    </ul>
+    <div class="analogy">🔗 A load balancer is often also a <b>reverse proxy</b> (see the <a href="../3-networking-and-communication/communication.html">Communication</a> note). An LB's main job is spreading load; a reverse proxy's main job is being a single smart front door. Tools like NGINX and HAProxy do both.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>Sticky sessions &amp; health checks</h2>
+    <ul>
+      <li><b>Health checks:</b> the LB pings each server (e.g. <code>GET /health</code>). No reply → mark it dead, stop sending traffic.</li>
+      <li><b>Sticky sessions:</b> keep one user pinned to one server (needed if the server stores session data in memory). Better long-term fix: store sessions in a shared <a href="../6-caching/types-of-caching.html">cache</a> so any server can serve any user (this is called being <span class="key">stateless</span>).</li>
+    </ul>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=K0Ta65OqQkY" target="_blank" rel="noopener">Load Balancing — Gaurav Sen</a> · <a href="https://www.youtube.com/watch?v=PmNOrh568Os" target="_blank" rel="noopener">How Load Balancers work</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>An LB shares traffic across servers → <b>scale + no single point of failure</b>. Pick a server by <b>round robin / least connections / IP hash</b>. <b>L4</b> = fast, IP+port only; <b>L7</b> = smart, reads HTTP. Run <b>two LBs</b> (active-passive/active-active) so the LB isn't itself a weak point. Aim for <b>stateless</b> servers so sticky sessions aren't needed.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="application-layer.html">Application Layer</a> ·
+    <a href="../3-networking-and-communication/content-delivery-networks.html">CDN</a> ·
+    <a href="../3-networking-and-communication/communication.html">Communication</a> ·
+    <a href="../1-fundamentals/availability-patterns.html">Availability Patterns</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Give two big benefits of a load balancer.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Scale (share load across many servers) and reliability (skip dead servers via health checks).</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. Difference between L4 and L7 load balancing?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ L4 routes by IP+port only (fast, blind to content). L7 reads HTTP (URL, cookies) for smart routing.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. How do you stop the LB being a single point of failure?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Run 2+ LBs in active-passive (backup takes over) or active-active (both serve).</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"A checkout manager sending shoppers to free tills — and closing dead ones."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

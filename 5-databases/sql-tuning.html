@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Tuning</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>⚡ SQL Tuning</h1>
+  <p class="sub">Small changes — the right index, fewer columns, fewer queries — turn a slow SQL database quick.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p>Tuning SQL is one idea: <b>make the database do less work</b>. The biggest single win is usually an <span class="pill k">index</span> (a lookup shortcut). Then: fetch only the columns and rows you need (<b>no <code>SELECT *</code></b>), stop firing hundreds of tiny queries (the <b>N+1</b> trap), read the plan with <b>EXPLAIN</b>, and reuse connections with a <b>pool</b>.</p>
+  </div>
+
+  <div class="analogy">📖 <b>Like the index at the back of a book.</b> To find "photosynthesis" you don't read all 900 pages — you flip to the index, see "p. 412", and jump there. A database <b>index</b> works the same way. Without one, the database reads <b>every row</b> to find matches — that's a "full table scan".</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>Indexes — the biggest win</h2>
+    <p>An <span class="key">index</span> is a sorted shortcut structure (usually a <span class="pill k">B-tree</span>) that lets the database jump straight to the rows you want, instead of scanning them all. It helps <code>WHERE</code>, <code>JOIN</code>, and <code>ORDER BY</code> on the indexed column.</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 720 290" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arr" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e5484d"/></marker>
+          <marker id="arg" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+        </defs>
+        <line x1="360" y1="14" x2="360" y2="276" stroke="#e2e6f0" stroke-width="2" stroke-dasharray="4 5"/>
+
+        <!-- LEFT: full scan -->
+        <text x="180" y="26" font-size="13.5" text-anchor="middle" font-weight="800" fill="#cf3036">No index → full table scan</text>
+        <rect x="86" y="40" width="188" height="34" rx="9" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.7"/>
+        <text x="180" y="62" font-size="11.5" text-anchor="middle" font-weight="700" fill="#2a55d4">WHERE email = 'sam@x.com'</text>
+        <line x1="180" y1="74" x2="180" y2="92" stroke="#e5484d" stroke-width="2" marker-end="url(#arr)"/>
+        <!-- rows, all scanned -->
+        <g>
+          <rect x="100" y="96" width="160" height="24" rx="6" fill="#fdecec" stroke="#e5484d" stroke-width="1.3"/><text x="112" y="112" font-size="11" fill="#cf3036">👀 ann@x.com</text>
+          <rect x="100" y="124" width="160" height="24" rx="6" fill="#fdecec" stroke="#e5484d" stroke-width="1.3"/><text x="112" y="140" font-size="11" fill="#cf3036">👀 leo@x.com</text>
+          <rect x="100" y="152" width="160" height="24" rx="6" fill="#fdecec" stroke="#e5484d" stroke-width="1.3"/><text x="112" y="168" font-size="11" fill="#cf3036">👀 mia@x.com</text>
+          <rect x="100" y="180" width="160" height="24" rx="6" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.7"/><text x="112" y="196" font-size="11" font-weight="700" fill="#0c875b">✓ sam@x.com</text>
+          <rect x="100" y="208" width="160" height="24" rx="6" fill="#fdecec" stroke="#e5484d" stroke-width="1.3"/><text x="112" y="224" font-size="11" fill="#cf3036">👀 zoe@x.com</text>
+        </g>
+        <text x="180" y="252" font-size="12.5" text-anchor="middle" font-weight="700" fill="#cf3036">🐢 checks every row</text>
+
+        <!-- RIGHT: index -->
+        <text x="540" y="26" font-size="13.5" text-anchor="middle" font-weight="800" fill="#0c875b">With index → jump straight there</text>
+        <rect x="446" y="40" width="188" height="34" rx="9" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.7"/>
+        <text x="540" y="62" font-size="11.5" text-anchor="middle" font-weight="700" fill="#2a55d4">WHERE email = 'sam@x.com'</text>
+        <line x1="540" y1="74" x2="540" y2="92" stroke="#10a36e" stroke-width="2" marker-end="url(#arg)"/>
+        <!-- b-tree -->
+        <rect x="486" y="96" width="108" height="26" rx="8" fill="#fff4e0" stroke="#e8910b" stroke-width="1.6"/><text x="540" y="113" font-size="11" text-anchor="middle" font-weight="700" fill="#b9710a">B-tree index</text>
+        <line x1="512" y1="122" x2="480" y2="146" stroke="#e8910b" stroke-width="1.4" marker-end="url(#arg)"/>
+        <line x1="568" y1="122" x2="600" y2="146" stroke="#e8910b" stroke-width="1.4"/>
+        <rect x="430" y="148" width="100" height="24" rx="6" fill="#fff4e0" stroke="#e8910b" stroke-width="1.3"/><text x="480" y="164" font-size="10.5" text-anchor="middle" fill="#b9710a">a–m</text>
+        <rect x="560" y="148" width="100" height="24" rx="6" fill="#fff4e0" stroke="#e8910b" stroke-width="1.3"/><text x="610" y="164" font-size="10.5" text-anchor="middle" fill="#b9710a">n–z</text>
+        <line x1="500" y1="172" x2="530" y2="196" stroke="#10a36e" stroke-width="1.8" marker-end="url(#arg)"/>
+        <rect x="470" y="198" width="150" height="26" rx="7" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/><text x="545" y="215" font-size="11" text-anchor="middle" font-weight="700" fill="#0c875b">✓ sam@x.com → row</text>
+        <text x="540" y="252" font-size="12.5" text-anchor="middle" font-weight="700" fill="#0c875b">⚡ reads ~1 row</text>
+      </svg>
+      <p class="cap">Left: no index, so the DB reads every row. Right: the sorted index lets it jump to the matching row in a few hops.</p>
+    </div>
+
+    <div class="two">
+      <div class="box box-good">
+        <h4>👍 Indexes help</h4>
+        <p>Reads with <code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code> on the indexed column become fast — millions of rows down to a few hops.</p>
+      </div>
+      <div class="box box-bad">
+        <h4>👎 Indexes cost</h4>
+        <p><span class="bad">Extra space</span>, and <span class="bad">slower writes</span> — every <code>INSERT</code>/<code>UPDATE</code> must also update the index. So index the columns you <b>search by</b>, not every column.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Ask for less data</h2>
+    <ul>
+      <li><b>Avoid <code>SELECT *</code>.</b> Name only the columns you actually use. Less data to read from disk, move over the network, and sort. Sometimes the whole answer fits in the index, so the DB never touches the table (a "covering index").</li>
+      <li><b>Filter with <code>WHERE</code> and <code>LIMIT</code>.</b> Fetch only the rows you need — don't pull a whole table into the app and filter there.</li>
+    </ul>
+    <div class="two">
+      <div class="box box-bad">
+        <h4>🚫 Wasteful</h4>
+        <p><code>SELECT * FROM users;</code><br>Reads every column of every row.</p>
+      </div>
+      <div class="box box-good">
+        <h4>✅ Lean</h4>
+        <p><code>SELECT name, email FROM users WHERE id = 42;</code><br>Reads 2 columns of 1 row.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>The N+1 query problem</h2>
+    <p>A very common slow-down, often hidden by an ORM (a library that turns objects into SQL for you). You run <b>1</b> query to get a list, then <b>1 more query per item</b> to get related data.</p>
+    <div class="fig">
+      <svg viewBox="0 0 720 170" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arr2" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e5484d"/></marker>
+          <marker id="arg2" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+        </defs>
+        <!-- N+1 -->
+        <text x="185" y="24" font-size="13" text-anchor="middle" font-weight="800" fill="#cf3036">N+1 : 101 queries 🐢</text>
+        <rect x="70" y="36" width="230" height="30" rx="8" fill="#fdecec" stroke="#e5484d" stroke-width="1.5"/>
+        <text x="185" y="56" font-size="11" text-anchor="middle" fill="#cf3036">1× get 100 posts</text>
+        <text x="185" y="92" font-size="11.5" text-anchor="middle" fill="#cf3036">then, for each post…</text>
+        <rect x="70" y="104" width="70" height="26" rx="7" fill="#fdecec" stroke="#e5484d" stroke-width="1.3"/><text x="105" y="121" font-size="10" text-anchor="middle" fill="#cf3036">author?</text>
+        <rect x="150" y="104" width="70" height="26" rx="7" fill="#fdecec" stroke="#e5484d" stroke-width="1.3"/><text x="185" y="121" font-size="10" text-anchor="middle" fill="#cf3036">author?</text>
+        <rect x="230" y="104" width="70" height="26" rx="7" fill="#fdecec" stroke="#e5484d" stroke-width="1.3"/><text x="265" y="121" font-size="10" text-anchor="middle" fill="#cf3036">…×100</text>
+        <text x="185" y="150" font-size="11" text-anchor="middle" fill="#cf3036">100 extra round-trips</text>
+        <!-- divider -->
+        <line x1="360" y1="14" x2="360" y2="158" stroke="#e2e6f0" stroke-width="2" stroke-dasharray="4 5"/>
+        <!-- fixed -->
+        <text x="540" y="24" font-size="13" text-anchor="middle" font-weight="800" fill="#0c875b">Fixed : 1 query ⚡</text>
+        <rect x="420" y="60" width="240" height="46" rx="9" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="540" y="80" font-size="11" text-anchor="middle" font-weight="700" fill="#0c875b">1× get 100 posts JOIN authors</text>
+        <text x="540" y="97" font-size="10.5" text-anchor="middle" fill="#0c875b">(or: WHERE author_id IN (…))</text>
+        <text x="540" y="134" font-size="11" text-anchor="middle" fill="#0c875b">everything in one round-trip</text>
+      </svg>
+      <p class="cap">100 posts + 1 author lookup each = 101 queries. A single JOIN (or one batched <code>IN (…)</code>) does it in one.</p>
+    </div>
+    <p><b>Fix:</b> fetch related data <b>together</b> — a <code>JOIN</code>, or one batched query with <code>WHERE id IN (…)</code>. Most ORMs call this <span class="key">eager loading</span>.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>See what the database is doing: EXPLAIN</h2>
+    <p>Put <code>EXPLAIN</code> before a query and the database shows its <span class="key">query plan</span> — the step-by-step way it will run the query. The key things to check:</p>
+    <ul>
+      <li>Is it using an <b>index</b>, or doing a full <b>table scan</b>?</li>
+      <li>How many <b>rows</b> does it expect to read? (Fewer is better.)</li>
+      <li>Which step is the most <b>expensive</b>?</li>
+    </ul>
+    <div class="analogy">📏 <b>Measure, don't guess.</b> First <b>benchmark</b> (time the query to find slow ones), then <b>profile</b> with <code>EXPLAIN</code> (find <i>why</i> it's slow), then fix that one step. Optimizing by hunch usually wastes effort.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>A few more wins</h2>
+    <table>
+      <tr><th>Tune</th><th>Why it helps</th></tr>
+      <tr><td><b>Connection pooling</b></td><td>Opening a new DB connection is slow. A <span class="key">pool</span> keeps a set of open connections ready to reuse, so requests skip the setup cost.</td></tr>
+      <tr><td><b>Tighten the schema</b></td><td>Pick the right, smaller <b>data types</b> (e.g. <code>INT</code> not <code>BIGINT</code> if you don't need it). Smaller rows → more fit in memory → faster.</td></tr>
+      <tr><td><b>Right index type</b></td><td>B-tree for ranges &amp; sorting; hash for exact matches; composite (multi-column) for queries that filter on several columns together.</td></tr>
+      <tr><td><b>Cache hot reads</b></td><td>Put very popular results in a fast cache (e.g. Redis) so the DB isn't asked the same thing again and again.</td></tr>
+    </table>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=-qNSXK7s7_w" target="_blank" rel="noopener">Database Indexing Explained (with PostgreSQL) — Hussein Nasser</a> · <a href="https://www.youtube.com/watch?v=wybjsKtA9hI" target="_blank" rel="noopener">A Deep Dive in How Slow SELECT * is — Hussein Nasser</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>Tuning = <b>do less work</b>. <span class="pill k">Index</span> the columns you search by (fast reads, but costs space + slower writes). Drop <code>SELECT *</code>; fetch only needed columns/rows. Kill the <b>N+1</b> trap with a JOIN or batched <code>IN (…)</code>. Read the plan with <b>EXPLAIN</b> — measure, don't guess. Reuse connections with a <b>pool</b>, and use the right data types.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="rdbms.html">RDBMS</a> ·
+    <a href="denormalization.html">Denormalization</a> ·
+    <a href="sharding.html">Sharding</a> ·
+    <a href="../6-caching/types-of-caching.html">Caching</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. An index makes reads fast — what two costs does it add?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Extra storage space, and slower writes — every INSERT/UPDATE must update the index too. So index only the columns you search by.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. What is the N+1 problem, and one fix?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ 1 query for a list + N queries for each item's related data = N+1 queries. Fix: fetch together with a JOIN or one batched WHERE id IN (…) query (eager loading).</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. What does EXPLAIN tell you?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ The query plan: whether the DB uses an index or does a full table scan, and roughly how many rows it will read. Use it to profile before optimizing.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Do LESS work: fewer rows, fewer columns, fewer queries — and index what you search."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

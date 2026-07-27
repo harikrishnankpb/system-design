@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database Sharding</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🍰 Database Sharding</h1>
+  <p class="sub">Slice <b>one</b> huge table into pieces and spread them across many machines, using a <b>shard key</b>.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p><b>Sharding</b> splits the rows of one big table across many servers (this is <span class="pill k">horizontal partitioning</span>). A <span class="pill q">shard key</span> decides which server a row lives on. You split by <b>range</b> (A–M, N–Z) or by <b>hash</b> (a math function spreads rows evenly). Wins: scale <b>writes + storage</b>. Pains: cross-shard joins are hard, moving data around is painful, and busy keys create <span class="pill new">hotspots</span>.</p>
+  </div>
+
+  <div class="analogy">📚 <b>Like splitting a giant phone book.</b> One book with 50 million names is too heavy to lift. So you split it: names A–M go in Volume 1 on one shelf, N–Z in Volume 2 on another shelf. To find "Sam", you already know to grab Volume 2. Each volume is smaller and faster.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>What sharding is</h2>
+    <p>When a table grows too big for one machine, you cut it into <span class="key">shards</span>. Each shard is a full, independent database that holds <b>a slice of the rows</b>. Together they hold the whole table.</p>
+    <p>A <span class="pill q">shard key</span> (e.g. the user's name or id) tells the app which shard to read from or write to.</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 290" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arp" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7b5bf0"/></marker>
+        </defs>
+        <!-- big table -->
+        <rect x="255" y="16" width="190" height="70" rx="12" fill="#fff4e0" stroke="#e8910b" stroke-width="2.5"/>
+        <text x="350" y="40" font-size="14" text-anchor="middle" font-weight="800" fill="#b9710a">users</text>
+        <text x="350" y="58" font-size="11" text-anchor="middle" fill="#8a6a1a">one big table · 50M rows 😵</text>
+        <text x="350" y="76" font-size="11" text-anchor="middle" fill="#5b4bbf" font-weight="700">shard key = name</text>
+        <!-- split arrows -->
+        <line x1="305" y1="88" x2="175" y2="176" stroke="#7b5bf0" stroke-width="2.5" marker-end="url(#arp)"/>
+        <line x1="395" y1="88" x2="525" y2="176" stroke="#7b5bf0" stroke-width="2.5" marker-end="url(#arp)"/>
+        <text x="205" y="132" font-size="12" text-anchor="middle" font-weight="800" fill="#5b4bbf" transform="rotate(-28 205 132)">A–M</text>
+        <text x="495" y="132" font-size="12" text-anchor="middle" font-weight="800" fill="#5b4bbf" transform="rotate(28 495 132)">N–Z</text>
+        <!-- server 1 -->
+        <rect x="45" y="180" width="280" height="92" rx="12" fill="#f4faf7" stroke="#10a36e" stroke-width="2"/>
+        <text x="185" y="203" font-size="13" text-anchor="middle" font-weight="800" fill="#0c875b">🖥️ Server 1 — Shard A</text>
+        <text x="185" y="223" font-size="11.5" text-anchor="middle" fill="#1a7a58">names A–M</text>
+        <text x="185" y="250" font-size="12" text-anchor="middle" fill="#2a3550">Ann · Bob · Meera</text>
+        <!-- server 2 -->
+        <rect x="375" y="180" width="280" height="92" rx="12" fill="#f4faf7" stroke="#10a36e" stroke-width="2"/>
+        <text x="515" y="203" font-size="13" text-anchor="middle" font-weight="800" fill="#0c875b">🖥️ Server 2 — Shard B</text>
+        <text x="515" y="223" font-size="11.5" text-anchor="middle" fill="#1a7a58">names N–Z</text>
+        <text x="515" y="250" font-size="12" text-anchor="middle" fill="#2a3550">Nina · Sam · Zoe</text>
+      </svg>
+      <p class="cap">One huge table is split by name: A–M on Server 1, N–Z on Server 2. Each server holds only its slice.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Two ways to pick the shard</h2>
+    <div class="two">
+      <div class="box box-good">
+        <h4>📏 Range-based</h4>
+        <p>Group by ranges of the key: A–M here, N–Z there. Or by date: Jan here, Feb there.</p>
+        <p><span class="good">Good:</span> "range" queries (e.g. all users A–C) hit few shards.</p>
+        <p><span class="bad">Risk:</span> uneven load — one range can get far busier and overload its shard (a <b>hotspot</b>).</p>
+      </div>
+      <div class="box box-good">
+        <h4>🔢 Hash-based</h4>
+        <p>Run the key through a hash function: <code>hash(key) % N</code> picks the shard. It scatters rows evenly.</p>
+        <p><span class="good">Good:</span> spreads data smoothly, avoiding most hotspots.</p>
+        <p><span class="bad">Risk:</span> range queries are hard — neighbours land on different shards.</p>
+      </div>
+    </div>
+    <table>
+      <tr><th>&nbsp;</th><th>Range-based</th><th>Hash-based</th></tr>
+      <tr><td>Even spread?</td><td>Not always</td><td>Usually yes</td></tr>
+      <tr><td>Range queries</td><td>Easy 👍</td><td>Hard 👎</td></tr>
+      <tr><td>Hotspot risk</td><td>Higher</td><td>Lower</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Why shard (the wins)</h2>
+    <ul>
+      <li><span class="pill v">Scale writes:</span> unlike read replicas, each shard takes its <b>own</b> writes. More shards = more total write power.</li>
+      <li><span class="pill v">Scale storage:</span> the data no longer must fit on one disk. Add shards, add capacity.</li>
+      <li><span class="pill v">Smaller &amp; faster:</span> each shard has fewer rows, so its indexes and queries stay quick.</li>
+    </ul>
+    <div class="analogy">🔁 Sharding scales <b>writes</b>; <a href="replication.html">replication</a> scales <b>reads</b>. Real systems often do <b>both</b>: shard the data, and give each shard a few read replicas.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>Why sharding hurts (the costs)</h2>
+    <ul>
+      <li><span class="pill new">Cross-shard joins are hard:</span> data you want to join may sit on different servers. The app (not the database) must gather and combine it — slow and fiddly.</li>
+      <li><span class="pill new">Rebalancing:</span> add a shard and rows must move. With plain <code>hash % N</code>, changing N remaps <b>almost everything</b> — a huge, risky data shuffle.</li>
+      <li><span class="pill new">Operations &amp; code get complex:</span> the app must always know which shard to talk to. Transactions across shards are very hard.</li>
+    </ul>
+    <div class="analogy">🧩 <b>The fix for rebalancing:</b> <a href="../14-extras/consistent-hashing.html">Consistent hashing</a> — a smarter placement so adding/removing a shard moves only a <b>small</b> slice of data, not everything.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>Hotspots — the "celebrity problem"</h2>
+    <p>A <span class="pill new">hotspot</span> is one shard getting far more traffic than the others. The classic cause: a <b>celebrity</b>. If you shard users by id and a superstar with 100M followers lands on Shard 7, every view, like, and message for that star hammers Shard 7 — while other shards sit idle.</p>
+    <p>Hash-based sharding does <b>not</b> fix this: the problem isn't the spread, it's that <b>one key is just super busy</b>. Common fixes:</p>
+    <ul>
+      <li>Give the hot key its <b>own dedicated shard</b>.</li>
+      <li>Use a <b>compound key</b> (e.g. <code>user_id + date</code>) to spread one busy user across shards.</li>
+      <li><b>Cache</b> the hot data hard (Redis/Memcached) so most reads never touch the shard.</li>
+      <li>Add <b>read replicas</b> to that one shard to soak up the reads.</li>
+    </ul>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=KWyVn0aC3kc" target="_blank" rel="noopener">Database Sharding vs Partitioning — Brendan Metcalfe</a> · <a href="https://www.youtube.com/watch?v=vRR1DlQMzjg" target="_blank" rel="noopener">Database Sharding Easily Explained (under 20 min)</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>Sharding = split one big table's <b>rows</b> across servers (horizontal partitioning) using a <b>shard key</b>. Split by <b>range</b> (easy range queries, hotspot risk) or <b>hash</b> (even spread, hard range queries). It scales <b>writes + storage</b>. Costs: hard cross-shard joins, painful rebalancing (use <b>consistent hashing</b>), and <b>hotspots</b> from busy "celebrity" keys.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="federation.html">Federation</a> ·
+    <a href="replication.html">Replication</a> ·
+    <a href="../14-extras/consistent-hashing.html">Consistent Hashing</a> ·
+    <a href="nosql.html">NoSQL</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. What does a shard key decide?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Which shard (server) a given row lives on, and where to look for it later.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. Range vs hash sharding — one trade-off each.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Range: easy range queries but hotspot risk. Hash: even spread but range queries are hard.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. What is the "celebrity problem", and does hashing fix it?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ One super-busy key overloads its shard (a hotspot). Hashing does NOT fix it — isolate the key, use a compound key, or cache it.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Sharding splits rows sideways. Range = neat but lumpy; Hash = even but scattered. Beware the celebrity shard."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

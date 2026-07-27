@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSI Model — 7 Layers</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🕸️ OSI Model</h1>
+  <p class="sub">A 7-layer map of how data travels across a network — from the app you click to the wire it rides on.</p>
+
+  <div style="background:var(--amber-bg); border:1px solid #f3d39a; color:#8a5a06; border-radius:10px; padding:9px 15px; margin:0 0 22px; font-size:.92rem"><b>⭐ Bonus note.</b> Extra background — not a core roadmap step. But it is the shared language engineers use to say "which layer is the problem?"</div>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p>The <b>OSI model</b> splits networking into <b>7 layers</b>, each with one job. Bottom to top: <b>Physical → Data Link → Network → Transport → Session → Presentation → Application</b>. Data goes <b>down</b> the layers on the sender (each adds a header) and <b>up</b> on the receiver (each strips it off). The real internet uses a simpler <b>4-layer TCP/IP</b> version. Key ones: <span class="pill v">L3 = IP</span>, <span class="pill q">L4 = TCP/UDP</span>, <span class="pill p">L7 = HTTP</span>.</p>
+  </div>
+
+  <div class="analogy">📦 <b>Like posting a parcel through departments.</b> You (the app) write a letter. One team boxes it, one labels the address, one picks the truck route, one drives it. At the other end the same teams unwrap it in reverse. Each team only does its one job — and doesn't care what the others do.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>The 7 layers at a glance</h2>
+    <p>Read them bottom (1) to top (7). Colours group them into the 4 real-world <b>TCP/IP</b> layers (shown on the right).</p>
+    <div class="fig">
+      <svg viewBox="0 0 700 430" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="ad" markerWidth="10" markerHeight="10" refX="5" refY="8" orient="auto"><path d="M0,0 L10,0 L5,9 Z" fill="#5b6478"/></marker>
+          <marker id="au" markerWidth="10" markerHeight="10" refX="5" refY="1" orient="auto"><path d="M0,9 L10,9 L5,0 Z" fill="#5b6478"/></marker>
+        </defs>
+        <!-- down arrow (sender) -->
+        <line x1="55" y1="32" x2="55" y2="388" stroke="#5b6478" stroke-width="2.5" marker-end="url(#ad)"/>
+        <text x="55" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#5b6478">SEND</text>
+        <text x="30" y="215" text-anchor="middle" font-size="10.5" fill="#5b6478" transform="rotate(-90 30 215)">data goes DOWN · add headers</text>
+        <!-- up arrow (receiver) -->
+        <line x1="645" y1="388" x2="645" y2="32" stroke="#5b6478" stroke-width="2.5" marker-end="url(#au)"/>
+        <text x="645" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#5b6478">RECV</text>
+        <text x="672" y="215" text-anchor="middle" font-size="10.5" fill="#5b6478" transform="rotate(90 672 215)">data goes UP · strip headers</text>
+
+        <!-- rows: L7..L1 -->
+        <!-- L7 -->
+        <rect x="115" y="25" width="340" height="48" rx="9" fill="#f0ecff" stroke="#7b5bf0" stroke-width="1.8"/>
+        <rect x="123" y="36" width="26" height="26" rx="7" fill="#7b5bf0"/><text x="136" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">7</text>
+        <text x="160" y="46" font-size="13.5" font-weight="800" fill="#5b4bbf">Application</text>
+        <text x="160" y="63" font-size="10.5" fill="#5b4bbf">the app talks</text>
+        <text x="447" y="54" text-anchor="end" font-size="12" font-weight="700" fill="#5b4bbf">HTTP · DNS · SMTP</text>
+        <!-- L6 -->
+        <rect x="115" y="79" width="340" height="48" rx="9" fill="#f0ecff" stroke="#7b5bf0" stroke-width="1.8"/>
+        <rect x="123" y="90" width="26" height="26" rx="7" fill="#7b5bf0"/><text x="136" y="108" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">6</text>
+        <text x="160" y="100" font-size="13.5" font-weight="800" fill="#5b4bbf">Presentation</text>
+        <text x="160" y="117" font-size="10.5" fill="#5b4bbf">format · encrypt · compress</text>
+        <text x="447" y="108" text-anchor="end" font-size="12" font-weight="700" fill="#5b4bbf">TLS · JPEG · UTF-8</text>
+        <!-- L5 -->
+        <rect x="115" y="133" width="340" height="48" rx="9" fill="#f0ecff" stroke="#7b5bf0" stroke-width="1.8"/>
+        <rect x="123" y="144" width="26" height="26" rx="7" fill="#7b5bf0"/><text x="136" y="162" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">5</text>
+        <text x="160" y="154" font-size="13.5" font-weight="800" fill="#5b4bbf">Session</text>
+        <text x="160" y="171" font-size="10.5" fill="#5b4bbf">open · keep · close a talk</text>
+        <text x="447" y="162" text-anchor="end" font-size="12" font-weight="700" fill="#5b4bbf">sockets · RPC</text>
+        <!-- L4 -->
+        <rect x="115" y="187" width="340" height="48" rx="9" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.8"/>
+        <rect x="123" y="198" width="26" height="26" rx="7" fill="#3b6ef5"/><text x="136" y="216" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">4</text>
+        <text x="160" y="208" font-size="13.5" font-weight="800" fill="#2a55d4">Transport</text>
+        <text x="160" y="225" font-size="10.5" fill="#2a55d4">deliver to the right app · ports</text>
+        <text x="447" y="216" text-anchor="end" font-size="12" font-weight="700" fill="#2a55d4">TCP · UDP</text>
+        <!-- L3 -->
+        <rect x="115" y="241" width="340" height="48" rx="9" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <rect x="123" y="252" width="26" height="26" rx="7" fill="#10a36e"/><text x="136" y="270" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">3</text>
+        <text x="160" y="262" font-size="13.5" font-weight="800" fill="#0c875b">Network</text>
+        <text x="160" y="279" font-size="10.5" fill="#0c875b">find a path by address</text>
+        <text x="447" y="270" text-anchor="end" font-size="12" font-weight="700" fill="#0c875b">IP · routers</text>
+        <!-- L2 -->
+        <rect x="115" y="295" width="340" height="48" rx="9" fill="#fff4e0" stroke="#e8910b" stroke-width="1.8"/>
+        <rect x="123" y="306" width="26" height="26" rx="7" fill="#e8910b"/><text x="136" y="324" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">2</text>
+        <text x="160" y="316" font-size="13.5" font-weight="800" fill="#b9710a">Data Link</text>
+        <text x="160" y="333" font-size="10.5" fill="#b9710a">node-to-node frames</text>
+        <text x="447" y="324" text-anchor="end" font-size="12" font-weight="700" fill="#b9710a">Ethernet · MAC</text>
+        <!-- L1 -->
+        <rect x="115" y="349" width="340" height="48" rx="9" fill="#fff4e0" stroke="#e8910b" stroke-width="1.8"/>
+        <rect x="123" y="360" width="26" height="26" rx="7" fill="#e8910b"/><text x="136" y="378" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">1</text>
+        <text x="160" y="370" font-size="13.5" font-weight="800" fill="#b9710a">Physical</text>
+        <text x="160" y="387" font-size="10.5" fill="#b9710a">raw bits as signals</text>
+        <text x="447" y="378" text-anchor="end" font-size="12" font-weight="700" fill="#b9710a">cables · Wi-Fi</text>
+
+        <!-- TCP/IP group bars -->
+        <text x="497" y="20" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5b6478">TCP/IP</text>
+        <rect x="470" y="25" width="54" height="156" rx="7" fill="#7b5bf0"/><text x="497" y="103" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" transform="rotate(-90 497 103)">Application</text>
+        <rect x="470" y="187" width="54" height="48" rx="7" fill="#3b6ef5"/><text x="497" y="211" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Transport</text>
+        <rect x="470" y="241" width="54" height="48" rx="7" fill="#10a36e"/><text x="497" y="265" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Internet</text>
+        <rect x="470" y="295" width="54" height="102" rx="7" fill="#e8910b"/><text x="497" y="349" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" transform="rotate(-90 497 349)">Link</text>
+      </svg>
+      <p class="cap">The 7 OSI layers (left) grouped into the 4 TCP/IP layers (right). Sender goes down; receiver goes up.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Each layer's one job</h2>
+    <table>
+      <tr><th>#</th><th>Layer</th><th>Its one job (plain words)</th><th>Example</th></tr>
+      <tr><td><b>7</b></td><td><span class="pill p">Application</span></td><td>The app you use speaks here — asks for a page, sends mail.</td><td>HTTP, DNS, FTP, SMTP</td></tr>
+      <tr><td><b>6</b></td><td><span class="pill p">Presentation</span></td><td>Translate the data: encrypt, compress, pick the format.</td><td>TLS/SSL, JPEG, UTF-8</td></tr>
+      <tr><td><b>5</b></td><td><span class="pill p">Session</span></td><td>Start, keep alive, and end a conversation.</td><td>sockets, RPC</td></tr>
+      <tr><td><b>4</b></td><td><span class="pill q">Transport</span></td><td>Get data to the right <b>app</b> (port); reliable (TCP) or fast (UDP).</td><td>TCP, UDP, ports</td></tr>
+      <tr><td><b>3</b></td><td><span class="pill v">Network</span></td><td>Find a path across many networks using addresses.</td><td>IP, routers</td></tr>
+      <tr><td><b>2</b></td><td><span class="pill k">Data Link</span></td><td>Move frames between two directly-connected devices.</td><td>Ethernet, MAC, switches</td></tr>
+      <tr><td><b>1</b></td><td><span class="pill k">Physical</span></td><td>Send raw 1s and 0s as electricity, light, or radio.</td><td>cables, fiber, Wi-Fi radio</td></tr>
+    </table>
+    <div class="analogy">🔎 <b>Handy jobs to remember:</b> <span class="pill v">L3 (Network) = IP</span> → <i>where</i> is the machine. <span class="pill q">L4 (Transport) = TCP/UDP + ports</span> → <i>which app</i>, and how careful. <span class="pill p">L7 (Application) = HTTP</span> → the actual request. See <a href="ip-address.html">IP Address &amp; Ports</a> for L3/L4 in action.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>A mnemonic so you never forget the order</h2>
+    <div class="two">
+      <div class="box box-good">
+        <h4>⬆️ Bottom → Top (1→7)</h4>
+        <p style="font-size:1.05rem"><b>P</b>lease <b>D</b>o <b>N</b>ot <b>T</b>hrow <b>S</b>ausage <b>P</b>izza <b>A</b>way</p>
+        <p style="font-size:.9rem; color:#0c6b48">Physical · Data Link · Network · Transport · Session · Presentation · Application</p>
+      </div>
+      <div class="box box-good">
+        <h4>⬇️ Top → Bottom (7→1)</h4>
+        <p style="font-size:1.05rem"><b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing</p>
+        <p style="font-size:.9rem; color:#0c6b48">Application · Presentation · Session · Transport · Network · Data Link · Physical</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>Headers on, headers off (encapsulation)</h2>
+    <p>Sending data is like <b>wrapping a gift box in more boxes</b>. As data moves <b>down</b> the layers, each layer wraps it with its own header:</p>
+    <ul>
+      <li><span class="pill p">L7</span> your message → <span class="pill q">L4</span> adds a <b>TCP</b> header (port) → <span class="pill v">L3</span> adds an <b>IP</b> header (addresses) → <span class="pill k">L2</span> adds a <b>MAC</b> header → <span class="pill k">L1</span> sends bits.</li>
+      <li>The receiver does the reverse: each layer <b>reads and removes</b> its own header, then hands the rest up.</li>
+    </ul>
+    <p>This is why layers are so useful: HTTP (L7) never worries about cables (L1). Each layer trusts the one below to do its job.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>OSI vs the real TCP/IP model</h2>
+    <p>OSI is the <b>teaching map</b> (7 layers). The internet actually runs on the simpler <b>TCP/IP</b> model (4 layers). They line up like this:</p>
+    <table>
+      <tr><th>TCP/IP (4 layers)</th><th>= which OSI layers</th><th>Example</th></tr>
+      <tr><td><span class="pill p">Application</span></td><td>OSI 7 + 6 + 5</td><td>HTTP, TLS, DNS</td></tr>
+      <tr><td><span class="pill q">Transport</span></td><td>OSI 4</td><td>TCP, UDP</td></tr>
+      <tr><td><span class="pill v">Internet</span></td><td>OSI 3</td><td>IP</td></tr>
+      <tr><td><span class="pill k">Link (Network Access)</span></td><td>OSI 2 + 1</td><td>Ethernet, Wi-Fi</td></tr>
+    </table>
+    <div class="analogy">💡 OSI's <b>top three</b> layers (7,6,5) all become one <b>Application</b> layer in TCP/IP, and the <b>bottom two</b> (2,1) become one <b>Link</b> layer. That is why people say "TCP/IP is OSI, squashed."</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">6</span>Where load balancers act: L4 vs L7</h2>
+    <p>You will hear "L4 vs L7" most often with <a href="../4-traffic-and-app-layer/load-balancers.html">load balancers</a>. It just names <b>which layer</b> the balancer reads:</p>
+    <div class="two">
+      <div class="box box-good">
+        <h4>🔌 L4 balancer (Transport)</h4>
+        <p>Looks only at <b>IP + port</b>. Does not open the message. <span class="good">Very fast &amp; simple.</span></p>
+      </div>
+      <div class="box box-good">
+        <h4>🧠 L7 balancer (Application)</h4>
+        <p>Reads the <b>HTTP</b> content — URL, cookies. <span class="good">Smart routing</span>, but a bit slower.</p>
+      </div>
+    </div>
+    <p style="margin-top:10px">Same idea for firewalls and proxies: knowing the layer tells you <b>how much of the message that box can see</b>.</p>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=eNF9z5JNl-A" target="_blank" rel="noopener">The OSI Model by Example — Hussein Nasser</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>OSI = <b>7 layers</b>, bottom to top: <b>Physical, Data Link, Network, Transport, Session, Presentation, Application</b> (<i>Please Do Not Throw Sausage Pizza Away</i>). Data goes <b>down</b> (add headers) then <b>up</b> (strip them). Remember the big three: <span class="pill v">L3 = IP</span>, <span class="pill q">L4 = TCP/UDP</span>, <span class="pill p">L7 = HTTP</span>. The internet's real model is the 4-layer <b>TCP/IP</b>. "L4 vs L7" for a load balancer = how deep it reads.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="ip-address.html">IP Address &amp; Ports</a> ·
+    <a href="../4-traffic-and-app-layer/load-balancers.html">Load Balancers</a> ·
+    <a href="../3-networking-and-communication/communication.html">Communication</a> ·
+    <a href="../3-networking-and-communication/dns.html">DNS</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Name the 7 layers, bottom to top.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Physical, Data Link, Network, Transport, Session, Presentation, Application — "Please Do Not Throw Sausage Pizza Away".</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. Which layer is IP? Which is TCP/UDP? Which is HTTP?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ IP = Layer 3 (Network). TCP/UDP = Layer 4 (Transport). HTTP = Layer 7 (Application).</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. What does "L4 vs L7 load balancer" mean?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ L4 routes by IP + port only (fast, blind to content). L7 reads the HTTP request (URL, cookies) for smart routing.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Please Do Not Throw Sausage Pizza Away" — and the useful trio lives at 3-4-7: IP, TCP, HTTP.</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database Federation</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🗂️ Database Federation</h1>
+  <p class="sub">Split one big database <b>by feature</b> into several smaller databases — one per part of the app.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p><b>Federation</b> (also called <span class="pill k">functional partitioning</span>) splits a database <b>by function</b>. Instead of one giant DB holding everything, you keep a <span class="pill q">users DB</span>, a <span class="pill v">products DB</span>, and a <span class="pill p">forums DB</span> — each smaller and independent. Wins: less traffic per DB, better caching, writes in parallel. Pains: joining data across DBs is harder, and the app must know <b>which DB</b> holds what.</p>
+  </div>
+
+  <div class="analogy">🏬 <b>One mega-store vs. a few specialty shops.</b> A single shop selling food, medicine, and phones gets crowded and slow. Split it into a bakery, a pharmacy, and an electronics shop. Each is smaller, calmer, and easier to run — but if you need bread <b>and</b> a phone, you now visit two shops.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>What federation is</h2>
+    <p>As one database grows, all features fight for the same machine — the same CPU, memory, and disk. <span class="key">Federation</span> breaks it up <b>by feature</b>. Each feature gets its own database on its own server.</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 250" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arp" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7b5bf0"/></marker>
+        </defs>
+        <!-- monolith -->
+        <rect x="270" y="14" width="160" height="66" rx="12" fill="#fdecec" stroke="#e5484d" stroke-width="2.5"/>
+        <text x="350" y="37" font-size="14" text-anchor="middle" font-weight="800" fill="#cf3036">One big DB</text>
+        <text x="350" y="54" font-size="10.5" text-anchor="middle" fill="#a53338">users + products + forums</text>
+        <text x="350" y="70" font-size="10.5" text-anchor="middle" fill="#a53338">one server, overloaded 😵</text>
+        <!-- split label -->
+        <text x="350" y="104" font-size="11.5" text-anchor="middle" font-weight="800" fill="#5b4bbf">split by feature ↓</text>
+        <!-- arrows -->
+        <line x1="305" y1="82" x2="140" y2="150" stroke="#7b5bf0" stroke-width="2.5" marker-end="url(#arp)"/>
+        <line x1="350" y1="82" x2="350" y2="150" stroke="#7b5bf0" stroke-width="2.5" marker-end="url(#arp)"/>
+        <line x1="395" y1="82" x2="560" y2="150" stroke="#7b5bf0" stroke-width="2.5" marker-end="url(#arp)"/>
+        <!-- Users DB cylinder -->
+        <path d="M62,166 v50 a58,14 0 0 0 116,0 v-50" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="2"/>
+        <ellipse cx="120" cy="166" rx="58" ry="14" fill="#dbe7ff" stroke="#3b6ef5" stroke-width="2"/>
+        <text x="120" y="196" font-size="12.5" text-anchor="middle" font-weight="800" fill="#2a55d4">Users DB</text>
+        <text x="120" y="213" font-size="10" text-anchor="middle" fill="#2a4aa0">logins · profiles</text>
+        <!-- Products DB cylinder -->
+        <path d="M292,166 v50 a58,14 0 0 0 116,0 v-50" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <ellipse cx="350" cy="166" rx="58" ry="14" fill="#cdefe0" stroke="#10a36e" stroke-width="2"/>
+        <text x="350" y="196" font-size="12.5" text-anchor="middle" font-weight="800" fill="#0c875b">Products DB</text>
+        <text x="350" y="213" font-size="10" text-anchor="middle" fill="#1a7a58">catalog · prices</text>
+        <!-- Forums DB cylinder -->
+        <path d="M522,166 v50 a58,14 0 0 0 116,0 v-50" fill="#f0ecff" stroke="#7b5bf0" stroke-width="2"/>
+        <ellipse cx="580" cy="166" rx="58" ry="14" fill="#e5dcff" stroke="#7b5bf0" stroke-width="2"/>
+        <text x="580" y="196" font-size="12.5" text-anchor="middle" font-weight="800" fill="#5b4bbf">Forums DB</text>
+        <text x="580" y="213" font-size="10" text-anchor="middle" fill="#4a3a9a">posts · comments</text>
+      </svg>
+      <p class="cap">One overloaded database is split by feature into three smaller, independent databases.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Why federate (the wins)</h2>
+    <ul>
+      <li><span class="pill v">Smaller databases:</span> each holds less data, so more of it fits in memory → more <b>cache hits</b> and faster queries.</li>
+      <li><span class="pill v">Less contention:</span> each feature's reads and writes hit only <b>its own</b> DB, so they stop competing. Less traffic per DB also means less <a href="replication.html">replication lag</a>.</li>
+      <li><span class="pill v">Writes in parallel:</span> no single central master serializing every write → more total write throughput.</li>
+      <li><span class="pill k">Clear ownership:</span> a team can own one feature's DB end to end.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Why federation hurts (the costs)</h2>
+    <div class="two">
+      <div class="box box-bad">
+        <h4>🔗 Cross-DB joins are hard</h4>
+        <p>You can't easily <code>JOIN</code> the users DB with the products DB in one query. The <b>app</b> must fetch from each and stitch the results together.</p>
+      </div>
+      <div class="box box-bad">
+        <h4>🧭 App must know the map</h4>
+        <p>Your code must know "profiles → users DB, orders → products DB". More databases also means more servers and more to watch.</p>
+      </div>
+    </div>
+    <p>Federation also does not help if <b>one single feature</b> is itself too big for one machine. That's a job for <a href="sharding.html">sharding</a>.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>Federation vs Sharding</h2>
+    <p>Both break up a database, but along <b>different lines</b>. This is the key distinction to remember:</p>
+    <table>
+      <tr><th>&nbsp;</th><th><span class="pill p">Federation</span></th><th><span class="pill k">Sharding</span></th></tr>
+      <tr><td>Splits by</td><td><b>Feature / function</b> (different tables)</td><td><b>Rows</b> of one table (same table, split up)</td></tr>
+      <tr><td>Result</td><td>users DB, products DB, forums DB</td><td>Shard A, Shard B, Shard C of <code>users</code></td></tr>
+      <tr><td>Solves</td><td>Many features crowding one DB</td><td>One table too big for one machine</td></tr>
+      <tr><td>Also called</td><td>Functional partitioning</td><td>Horizontal partitioning</td></tr>
+    </table>
+    <div class="analogy">🧠 <b>One-line memory:</b> Federation splits <b>different things</b> (features) into different DBs. Sharding splits <b>the same thing</b> (one table's rows) across servers. You can even do both.</div>
+  </div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>Federation = <b>functional partitioning</b>: split a DB <b>by feature</b> into separate DBs (users, products, forums). Wins: smaller, cache-friendly DBs, less write contention, parallel writes. Costs: cross-DB joins are hard and the app must know which DB holds what. Different from <a href="sharding.html">sharding</a>, which splits <b>one table's rows</b> across servers.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="sharding.html">Sharding</a> ·
+    <a href="replication.html">Replication</a> ·
+    <a href="rdbms.html">RDBMS</a> ·
+    <a href="denormalization.html">Denormalization</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Along what line does federation split a database?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ By feature / function — e.g. a separate users DB, products DB, and forums DB.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. Give one win and one cost of federation.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Win: smaller, cache-friendly DBs with less write contention. Cost: joins across DBs are hard and the app must know where data lives.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. Federation vs sharding — in one line?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Federation splits different features into different DBs; sharding splits one table's rows across servers.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Federation = specialty shops (split by feature). Sharding = same shop, many branches (split the rows)."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

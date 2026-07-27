@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Denormalization</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🗃️ Denormalization</h1>
+  <p class="sub">Store some data twice on purpose, so a read doesn't need slow JOINs.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p><b>Denormalization</b> means you <b>deliberately add copies of data</b> (or pre-computed values) so a read can grab everything from <b>one</b> place instead of joining many tables. You get <span class="pill v">fast reads</span>. The price: <span class="pill new">more storage</span>, <span class="pill new">slower/harder writes</span>, and <span class="pill new">copies can drift out of sync</span>. Use it when you <b>read far more than you write</b>.</p>
+  </div>
+
+  <div class="analogy">🍽️ <b>Like a printed restaurant menu.</b> Instead of asking the kitchen for the price of every dish each time (a "join"), the menu already prints the dish name <b>and</b> its price together. Reading is instant. But when a price changes, someone must reprint <b>every</b> menu — and until they do, an old menu shows the wrong price.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>First, what normalization did</h2>
+    <p><span class="key">Normalization</span> is the normal, tidy way to design a relational database: split data into many small tables, store each fact <b>once</b>, and link tables by IDs. This keeps writes safe and stops data getting contradictory. (See <a href="rdbms.html">RDBMS</a>.)</p>
+    <p>The downside shows up on reads. To build one screen you may have to <span class="pill new">JOIN</span> several tables together. Each join is extra work — and with big tables, many joins get <b>slow</b>.</p>
+    <div class="analogy">🔎 A <b>JOIN</b> = the database matching rows from two or more tables (e.g. match every order to its user by <code>user_id</code>). Handy, but not free.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>What denormalization does</h2>
+    <p>Denormalization goes the other way: you <b>copy</b> some fields (or store a ready-made result) into the table you read from, so the read needs <b>no join</b>. Same answer, far less work.</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 720 285" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arr" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e5484d"/></marker>
+          <marker id="arg" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+        </defs>
+        <line x1="360" y1="14" x2="360" y2="272" stroke="#e2e6f0" stroke-width="2" stroke-dasharray="4 5"/>
+
+        <!-- LEFT: normalized -->
+        <text x="180" y="28" font-size="13.5" text-anchor="middle" font-weight="800" fill="#cf3036">Normalized · JOIN many tables</text>
+        <rect x="112" y="42" width="136" height="38" rx="10" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.8"/>
+        <text x="180" y="66" font-size="12" text-anchor="middle" font-weight="700" fill="#2a55d4">🔎 read 1 order</text>
+        <line x1="180" y1="80" x2="180" y2="104" stroke="#e5484d" stroke-width="2" marker-end="url(#arr)"/>
+        <rect x="132" y="106" width="96" height="34" rx="9" fill="#fdecec" stroke="#e5484d" stroke-width="1.8"/>
+        <text x="180" y="128" font-size="12.5" text-anchor="middle" font-weight="800" fill="#cf3036">JOIN ×3</text>
+        <line x1="152" y1="140" x2="82" y2="176" stroke="#e5484d" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="180" y1="140" x2="180" y2="176" stroke="#e5484d" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="208" y1="140" x2="278" y2="176" stroke="#e5484d" stroke-width="1.5" marker-end="url(#arr)"/>
+        <rect x="34" y="178" width="96" height="32" rx="8" fill="#fff" stroke="#8a93a8" stroke-width="1.3"/>
+        <text x="82" y="199" font-size="11.5" text-anchor="middle" fill="#5b6478">users</text>
+        <rect x="132" y="178" width="96" height="32" rx="8" fill="#fff" stroke="#8a93a8" stroke-width="1.3"/>
+        <text x="180" y="199" font-size="11.5" text-anchor="middle" fill="#5b6478">orders</text>
+        <rect x="230" y="178" width="96" height="32" rx="8" fill="#fff" stroke="#8a93a8" stroke-width="1.3"/>
+        <text x="278" y="199" font-size="11.5" text-anchor="middle" fill="#5b6478">products</text>
+        <text x="180" y="245" font-size="13" text-anchor="middle" font-weight="700" fill="#cf3036">🐢 3 tables joined = slow</text>
+
+        <!-- RIGHT: denormalized -->
+        <text x="540" y="28" font-size="13.5" text-anchor="middle" font-weight="800" fill="#0c875b">Denormalized · no JOIN</text>
+        <rect x="472" y="42" width="136" height="38" rx="10" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.8"/>
+        <text x="540" y="66" font-size="12" text-anchor="middle" font-weight="700" fill="#2a55d4">🔎 read 1 order</text>
+        <line x1="540" y1="80" x2="540" y2="146" stroke="#10a36e" stroke-width="2.6" marker-end="url(#arg)"/>
+        <rect x="404" y="148" width="272" height="62" rx="11" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="540" y="172" font-size="12.5" text-anchor="middle" font-weight="800" fill="#0c875b">orders_wide</text>
+        <text x="540" y="193" font-size="10.5" text-anchor="middle" fill="#0c875b">order + user name + product name + price</text>
+        <text x="540" y="245" font-size="13" text-anchor="middle" font-weight="700" fill="#0c875b">⚡ 1 read, all here = fast</text>
+      </svg>
+      <p class="cap">Same request, two designs. Left: join 3 tables on every read. Right: read one wide table that already holds the copies.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Common ways to denormalize</h2>
+    <ul>
+      <li><b>Copy a column:</b> keep <code>author_name</code> right in the <code>posts</code> table, not just <code>author_id</code>. Now showing a post needs no join to <code>users</code>.</li>
+      <li><b>Store a pre-computed value:</b> keep a <code>like_count</code> number instead of running <code>COUNT(*)</code> over millions of rows every time.</li>
+      <li><b>Materialized view:</b> a saved, ready-made result of a heavy query, stored on disk like a table. The join/aggregation is done <b>once</b>, so reads are instant. You <span class="key">refresh</span> it now and then to pull in new data.</li>
+    </ul>
+    <div class="analogy">📊 A normal SQL <b>view</b> re-runs its query every time you read it. A <b>materialized</b> view saves the answer, so reads are fast — but the saved answer can be a little old until the next refresh.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>The trade-off (nothing is free)</h2>
+    <div class="two">
+      <div class="box box-good">
+        <h4>✅ What you gain</h4>
+        <ul>
+          <li><span class="good">Fast reads</span> — fewer or no joins.</li>
+          <li>Simpler read queries.</li>
+          <li>Less load on the database for popular pages.</li>
+        </ul>
+      </div>
+      <div class="box box-bad">
+        <h4>⚠️ What you pay</h4>
+        <ul>
+          <li><span class="bad">More storage</span> — the same fact is stored many times.</li>
+          <li><span class="bad">Slower, trickier writes</span> — one change must update every copy.</li>
+          <li><span class="bad">Risk of drift</span> — miss a copy and reads show stale/wrong data.</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:14px">Because one write now touches many rows, you must keep the copies honest. Common ways: update all copies inside <b>one transaction</b>, use database <b>triggers</b>, or fix copies with a <b>background job</b> a moment later.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>When to use it</h2>
+    <table>
+      <tr><th>Good fit 👍</th><th>Bad fit 👎</th></tr>
+      <tr>
+        <td>Reads <b>&gt;&gt;</b> writes (read-heavy)</td>
+        <td>Writes are frequent and constant</td>
+      </tr>
+      <tr>
+        <td>Data changes rarely (catalogs, dashboards, reports)</td>
+        <td>Data must be exactly right every instant (money)</td>
+      </tr>
+      <tr>
+        <td>Joins have become a proven bottleneck</td>
+        <td>You haven't measured a real slow-read problem yet</td>
+      </tr>
+    </table>
+    <p><b>Golden rule:</b> stay <b>normalized by default</b>. Denormalize only the specific hot reads that are actually slow — and know you now own the job of keeping copies in sync. Read-heavy analytics stores (OLAP) lean on denormalization; write-heavy transaction stores (OLTP) usually stay normalized.</p>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=4bTq0GdSeQs" target="_blank" rel="noopener">Learn Database Denormalization — Decomplexify</a> · <a href="https://www.youtube.com/watch?v=67AfV70goIg" target="_blank" rel="noopener">Database Denormalization Explained — CodeLucky</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>Denormalization = <b>add copies / pre-computed values on purpose</b> so reads skip joins. Wins: <span class="pill v">fast reads</span>. Costs: <span class="pill new">more storage</span>, <span class="pill new">harder writes</span>, <span class="pill new">copies can go out of sync</span>. <b>Materialized views</b> save a heavy query's result. Do it only for hot, slow reads — when reads far outnumber writes.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="rdbms.html">RDBMS &amp; Normalization</a> ·
+    <a href="sql-tuning.html">SQL Tuning</a> ·
+    <a href="nosql.html">NoSQL</a> ·
+    <a href="sql-vs-nosql.html">SQL vs NoSQL</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Denormalization speeds reads — what three costs does it add?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ More storage (data stored many times), slower/harder writes (every copy must update), and risk of copies drifting out of sync.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. What is a materialized view?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ A saved, ready-made result of a heavy query, stored like a table. The join/aggregation is done once, so reads are instant — you refresh it now and then to pull in new data.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. When is denormalization a good idea?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ When reads far outnumber writes and the data changes rarely — e.g. dashboards, reports, catalogs. Not for constantly-changing data or money that must be exact every instant.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"One fat table beats five thin joins — when you read far more than you write."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rate Limiting</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🚦 Rate Limiting</h1>
+  <p class="sub">A guard that caps how many requests a client may send in a time window — extra requests get turned away.</p>
+
+  <div style="background:var(--amber-bg); border:1px solid #f3d39a; color:#8a5a06; border-radius:10px; padding:9px 15px; margin:0 0 22px; font-size:.92rem"><b>⭐ Bonus note.</b> Extra background — not a core roadmap step. But almost every real API uses it, so it is well worth knowing.</div>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p><b>Rate limiting</b> caps requests per client (e.g. "100 per minute"). It protects servers from <span class="pill new">abuse and overload</span>, keeps things <span class="pill v">fair</span>, and controls cost. When a client goes over, the server replies <span class="pill new">HTTP 429 Too Many Requests</span>. Common algorithms: <b>Token Bucket</b>, <b>Leaky Bucket</b>, <b>Fixed Window</b>, <b>Sliding Window</b>.</p>
+  </div>
+
+  <div class="analogy">🎢 <b>Like a theme-park ride letting in a fixed number per minute.</b> If too many people rush in, the gate holds them back — the ride never gets crushed. Everyone still gets a fair turn, just not all at once.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>Why rate limit?</h2>
+    <ul>
+      <li><b>Stop abuse:</b> block brute-force logins, scrapers, and DDoS-style floods.</li>
+      <li><b>Protect the system:</b> keep one noisy user from overloading servers and slowing everyone down.</li>
+      <li><b>Fairness:</b> share limited capacity evenly across all users.</li>
+      <li><b>Control cost:</b> every request costs CPU, bandwidth, or money (e.g. a paid API you call).</li>
+    </ul>
+    <p>When the limit is hit, the standard reply is <span class="pill new">HTTP 429 Too Many Requests</span>, usually with a <code>Retry-After</code> header telling the client how long to wait.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Token Bucket 🪙 (the popular one)</h2>
+    <p>A bucket holds <b>tokens</b>. Tokens are added at a steady rate, up to a maximum. <span class="key">Each request must spend one token.</span> No token → request is rejected (429). Because the bucket can fill up, it <b>allows short bursts</b> — great when you want a strict average but a little flexibility.</p>
+    <div class="fig">
+      <svg viewBox="0 0 700 260" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arb" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker>
+          <marker id="arg" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+          <marker id="ard" markerWidth="10" markerHeight="10" refX="5" refY="8" orient="auto"><path d="M0,0 L10,0 L5,9 Z" fill="#e8910b"/></marker>
+        </defs>
+        <!-- refill -->
+        <text x="360" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b9710a">🚰 tokens refill at a fixed rate (e.g. 5 / sec)</text>
+        <circle cx="345" cy="42" r="8" fill="#e8910b"/><circle cx="365" cy="52" r="8" fill="#e8910b"/><circle cx="385" cy="42" r="8" fill="#e8910b"/>
+        <line x1="365" y1="60" x2="365" y2="90" stroke="#e8910b" stroke-width="2.5" marker-end="url(#ard)"/>
+        <!-- bucket -->
+        <polygon points="285,95 445,95 420,210 310,210" fill="#fff4e0" stroke="#e8910b" stroke-width="2.5"/>
+        <circle cx="340" cy="185" r="11" fill="#e8910b"/><circle cx="368" cy="192" r="11" fill="#e8910b"/><circle cx="396" cy="185" r="11" fill="#e8910b"/>
+        <text x="365" y="230" text-anchor="middle" font-size="12" font-weight="700" fill="#b9710a">Token bucket · max 5 · 3 left</text>
+        <!-- allowed request -->
+        <text x="55" y="115" font-size="22">🧑</text>
+        <text x="52" y="135" font-size="11.5" font-weight="700" fill="#2a55d4">request</text>
+        <line x1="90" y1="118" x2="283" y2="140" stroke="#3b6ef5" stroke-width="2.2" marker-end="url(#arb)"/>
+        <text x="175" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#2a55d4">spend 1 token 🪙</text>
+        <line x1="447" y1="140" x2="543" y2="132" stroke="#10a36e" stroke-width="2.2" marker-end="url(#arg)"/>
+        <rect x="548" y="112" width="128" height="46" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="612" y="131" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0c875b">✓ Allowed</text>
+        <text x="612" y="147" text-anchor="middle" font-size="11" fill="#0c875b">HTTP 200</text>
+        <!-- empty -> 429 note -->
+        <rect x="500" y="185" width="176" height="58" rx="10" fill="#fdecec" stroke="#e5484d" stroke-width="1.8"/>
+        <text x="588" y="207" text-anchor="middle" font-size="12" font-weight="800" fill="#cf3036">Bucket empty?</text>
+        <text x="588" y="224" text-anchor="middle" font-size="11.5" fill="#cf3036">→ reject with</text>
+        <text x="588" y="239" text-anchor="middle" font-size="11.5" font-weight="700" fill="#cf3036">429 Too Many Requests</text>
+      </svg>
+      <p class="cap">Tokens drip in at a steady rate. Each request spends one. If the bucket is empty, the request gets a 429.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Leaky Bucket 💧 (smooths bursts)</h2>
+    <p>Requests pour into a <b>queue</b> (the bucket). The queue drains at a <span class="key">fixed rate</span> — one steady drip out, no matter how bursty the input. If the queue is full, new requests spill over and are dropped. Output is perfectly smooth.</p>
+    <div class="fig">
+      <svg viewBox="0 0 320 220" width="60%" font-family="Segoe UI, sans-serif">
+        <defs><marker id="arl" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker></defs>
+        <!-- bursty in -->
+        <text x="160" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#2a55d4">bursty requests in ⬇⬇⬇</text>
+        <line x1="130" y1="24" x2="140" y2="52" stroke="#3b6ef5" stroke-width="2" marker-end="url(#arl)"/>
+        <line x1="160" y1="24" x2="160" y2="52" stroke="#3b6ef5" stroke-width="2" marker-end="url(#arl)"/>
+        <line x1="190" y1="24" x2="180" y2="52" stroke="#3b6ef5" stroke-width="2" marker-end="url(#arl)"/>
+        <!-- bucket -->
+        <polygon points="110,58 210,58 190,168 130,168" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="2.5"/>
+        <rect x="122" y="120" width="76" height="44" fill="#bcd0ff" opacity=".7"/>
+        <text x="160" y="108" text-anchor="middle" font-size="10.5" fill="#2a55d4">queue</text>
+        <!-- steady drip out -->
+        <circle cx="160" cy="182" r="5" fill="#3b6ef5"/>
+        <circle cx="160" cy="200" r="5" fill="#3b6ef5" opacity=".6"/>
+        <text x="230" y="192" font-size="11" font-weight="700" fill="#0c875b">steady rate out</text>
+      </svg>
+      <p class="cap">In: bursty. Out: one steady drip. Leaky bucket <b>smooths</b> traffic; token bucket <b>allows</b> bursts.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>Fixed Window vs Sliding Window ⏱️</h2>
+    <div class="two">
+      <div class="box box-bad">
+        <h4>🪟 Fixed Window Counter</h4>
+        <p>Count requests in each fixed slot (e.g. per minute). Over the limit → reject. <span class="good">Simple, tiny memory.</span></p>
+        <p><span class="bad">Boundary bug:</span> a user can send the full limit at the <b>end</b> of one window and again at the <b>start</b> of the next — <b>double</b> the rate in a few seconds.</p>
+      </div>
+      <div class="box box-good">
+        <h4>🎯 Sliding Window</h4>
+        <p>Look at the last N seconds from <b>right now</b>, not a fixed slot. No hard edges, so <span class="good">no boundary burst</span>. Smoother and more accurate.</p>
+        <p>Costs a bit more (track timestamps, or blend two windows), but it is the fairest common choice.</p>
+      </div>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 700 150" width="100%" font-family="Segoe UI, sans-serif">
+        <!-- timeline -->
+        <line x1="40" y1="95" x2="660" y2="95" stroke="#8a93a8" stroke-width="2"/>
+        <!-- window 1 -->
+        <rect x="60" y="55" width="270" height="40" fill="#eef2ff" stroke="#3b6ef5" stroke-width="1.5"/>
+        <text x="195" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2a55d4">Window 1 (12:00–12:01)</text>
+        <!-- window 2 -->
+        <rect x="330" y="55" width="270" height="40" fill="#f0ecff" stroke="#7b5bf0" stroke-width="1.5"/>
+        <text x="465" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b4bbf">Window 2 (12:01–12:02)</text>
+        <!-- burst at boundary -->
+        <circle cx="285" cy="115" r="5" fill="#e5484d"/><circle cx="300" cy="115" r="5" fill="#e5484d"/><circle cx="315" cy="115" r="5" fill="#e5484d"/>
+        <circle cx="345" cy="115" r="5" fill="#e5484d"/><circle cx="360" cy="115" r="5" fill="#e5484d"/><circle cx="375" cy="115" r="5" fill="#e5484d"/>
+        <line x1="330" y1="50" x2="330" y2="130" stroke="#e5484d" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="330" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#cf3036">5 at the end + 5 at the start = 10 in seconds 😱</text>
+      </svg>
+      <p class="cap">The fixed-window boundary bug: a burst straddling the edge slips through as double the limit.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>Quick comparison</h2>
+    <table>
+      <tr><th>Algorithm</th><th>How it works</th><th>Bursts?</th><th>Note</th></tr>
+      <tr><td><b>Token Bucket</b></td><td>Spend a token per request; tokens refill over time.</td><td><span class="good">Allowed</span> (up to bucket size)</td><td>Most popular; flexible.</td></tr>
+      <tr><td><b>Leaky Bucket</b></td><td>Queue drains at a fixed rate.</td><td><span class="bad">Smoothed away</span></td><td>Steady output rate.</td></tr>
+      <tr><td><b>Fixed Window</b></td><td>Count per fixed time slot.</td><td>Boundary spike</td><td>Simple but the edge bug.</td></tr>
+      <tr><td><b>Sliding Window</b></td><td>Count over the last N seconds, always moving.</td><td><span class="good">Handled well</span></td><td>Smoothest; costs a bit more.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">6</span>Where it runs (and doing it across many servers)</h2>
+    <p>Rate limiting usually sits at the <b>edge</b>, before your app does any real work:</p>
+    <ul>
+      <li>At the <b>API gateway</b> or <b>reverse proxy</b> (NGINX, Envoy, Cloudflare) — see the <a href="../4-traffic-and-app-layer/application-layer.html">Application Layer</a> and <a href="../4-traffic-and-app-layer/load-balancers.html">Load Balancers</a> notes.</li>
+      <li>Sometimes as <b>middleware</b> inside the app itself.</li>
+    </ul>
+    <p><b>The distributed problem:</b> if you run many servers, each keeping its <b>own</b> counter, a user could get the full limit on <b>every</b> server. The fix is a <span class="key">shared counter</span> that all servers read and update.</p>
+    <div class="analogy">🗄️ <b>Redis to the rescue.</b> Servers keep the count in one fast shared store like <b>Redis</b> (using atomic <code>INCR</code> + expiry, often in a small Lua script so the check-and-update can't race). Now the limit is global, no matter which server you hit. This is called <b>distributed rate limiting</b>.</div>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=YXkOdWBwqaA" target="_blank" rel="noopener">Rate Limiter System Design: Token Bucket, Leaky Bucket, Scaling — ByteByteGo</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>Rate limiting caps requests per client → protects from <b>abuse/overload</b>, adds <b>fairness</b>, controls <b>cost</b>; over-limit = <span class="pill new">429 Too Many Requests</span>. <b>Token bucket</b> = spend tokens, allows bursts (most popular). <b>Leaky bucket</b> = fixed drain, smooths bursts. <b>Fixed window</b> = simple but boundary bug. <b>Sliding window</b> = smoothest. Runs at the <b>API gateway / proxy</b>; go distributed with a shared <b>Redis</b> counter.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="../7-asynchronism/back-pressure.html">Back-pressure</a> ·
+    <a href="../13-reliability-patterns/resiliency-patterns.html">Resiliency Patterns</a> ·
+    <a href="../4-traffic-and-app-layer/load-balancers.html">Load Balancers</a> ·
+    <a href="../4-traffic-and-app-layer/application-layer.html">Application Layer</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. What HTTP status code means "you hit the limit"?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ 429 Too Many Requests — often with a Retry-After header saying how long to wait.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. Token bucket vs leaky bucket — the key difference?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Token bucket allows short bursts (spare tokens can pile up). Leaky bucket drains at a fixed rate, smoothing bursts away.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. What is the fixed-window "boundary bug"?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ A user sends the full limit at the end of one window and again at the start of the next — up to 2× the rate in seconds. Sliding window fixes it.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Token bucket saves up tokens for a burst; leaky bucket drips at one steady pace. Over the line = 429."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

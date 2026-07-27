@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Design Roadmap — My Notes</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+    --teal:#0ea5b7; --teal-bg:#e3f7fa;
+    --pink:#e5487d; --pink-bg:#fdeaf1;
+    --slate:#64748b; --slate-bg:#eef2f7;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:44px 18px 80px; background:
+      radial-gradient(1200px 500px at 50% -120px, #e7ecff 0%, rgba(231,236,255,0) 60%),
+      var(--bg);
+    color:var(--ink); font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    line-height:1.65; font-size:17px;
+  }
+  .wrap{max-width:960px; margin:0 auto}
+
+  h1{font-size:2.5rem; margin:0 0 6px; letter-spacing:-.8px; font-weight:800; text-align:center}
+  .sub{color:var(--soft); margin:0 auto 8px; font-size:1.12rem; text-align:center; max-width:660px}
+  .src{text-align:center; margin:0 0 6px}
+  .src a{color:var(--blue); font-weight:700; text-decoration:none; font-size:.95rem}
+  .legend{display:flex; flex-wrap:wrap; gap:10px 16px; justify-content:center; margin:22px auto 6px; max-width:820px}
+  .legend span{display:inline-flex; align-items:center; gap:7px; font-size:.85rem; color:var(--soft); font-weight:600}
+  .legend i{width:12px; height:12px; border-radius:50%; display:inline-block}
+
+  .progress{max-width:520px; margin:20px auto 0; text-align:center}
+  .bar{height:10px; border-radius:999px; background:#dbe2f2; overflow:hidden}
+  .bar > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--blue),var(--teal)); transition:width .4s}
+  .progress p{font-size:.85rem; color:var(--soft); margin:8px 0 0}
+
+  .road{position:relative; margin:46px auto 0; padding:10px 0}
+  .road::before{content:""; position:absolute; top:0; bottom:0; left:50%; width:4px;
+    transform:translateX(-50%); background:#c7d2f3; border-radius:4px; z-index:0}
+
+  .mile{position:relative; z-index:2; display:flex; justify-content:center; margin:36px 0 24px}
+  .mile:first-child{margin-top:0}
+  .mile .badge{
+    display:inline-flex; align-items:center; gap:11px; background:var(--card);
+    border:2px solid var(--gc,#c7d2f3); color:var(--ink); font-weight:800; font-size:1.1rem;
+    padding:11px 20px; border-radius:999px; box-shadow:0 8px 22px rgba(40,55,90,.10); text-align:left;
+  }
+  .mile .badge .n{
+    display:inline-grid; place-items:center; width:28px; height:28px; flex:none; border-radius:50%;
+    background:var(--gc,#3b6ef5); color:#fff; font-size:.9rem; font-weight:800;
+  }
+  .mile .badge small{font-weight:600; color:var(--soft); font-size:.78rem; display:block; margin-top:1px}
+
+  .row{position:relative; z-index:2; display:grid; grid-template-columns:1fr 1fr; margin:14px 0; align-items:start}
+  .row .node{grid-column:1; margin-right:32px}
+  .row.right .node{grid-column:2; margin-left:32px}
+  .row::after{content:""; position:absolute; top:26px; left:50%; width:15px; height:15px;
+    transform:translate(-50%,-50%); border-radius:50%; background:var(--nc,#3b6ef5);
+    border:3px solid #fff; box-shadow:0 0 0 3px var(--nc,#3b6ef5); z-index:3}
+  .row .arm{position:absolute; top:26px; height:3px; width:32px; background:var(--nc,#c7d2f3); z-index:1}
+  .row.left  .arm{right:50%}
+  .row.right .arm{left:50%}
+
+  a.node{
+    display:block; text-decoration:none; color:inherit; position:relative;
+    background:var(--card); border:1px solid var(--line); border-left:5px solid var(--nc,#3b6ef5);
+    border-radius:14px; padding:14px 16px; box-shadow:0 6px 20px rgba(40,55,90,.07);
+    transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  a.node:hover{transform:translateY(-2px); box-shadow:0 12px 28px rgba(40,55,90,.15)}
+  a.node .t{font-weight:750; font-size:1.02rem; margin:0 0 3px; display:flex; align-items:center; gap:8px}
+  a.node .d{color:var(--soft); font-size:.86rem; margin:0; line-height:1.5}
+  a.node .step{
+    display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 5px; flex:none;
+    background:var(--nc,#3b6ef5); color:#fff; border-radius:7px; font-size:.75rem; font-weight:800;
+  }
+  a.node.todo{opacity:.6; border-left-style:dashed}
+  a.node.todo .d::after{content:" · coming soon"; color:var(--faint); font-style:italic}
+
+  .foot{color:var(--faint); font-size:.86rem; margin:44px auto 0; text-align:center; max-width:640px}
+
+  @media(max-width:680px){
+    .road::before{left:22px}
+    .row{grid-template-columns:1fr}
+    .row .node,.row.right .node{grid-column:1; margin:0 0 0 46px}
+    .row::after{left:22px}
+    .row .arm{left:22px !important; right:auto !important; width:24px !important}
+    .mile{justify-content:flex-start}
+    body{font-size:16px}
+    h1{font-size:2rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>🗺️ System Design — My Notes</h1>
+  <p class="sub">Simple, visual notes for every step of the system design path. Click any node to open its note.</p>
+  <p class="src">Path mirrors <a href="https://roadmap.sh/system-design" target="_blank" rel="noopener">roadmap.sh/system-design</a></p>
+
+  <div class="legend">
+    <span><i style="background:var(--blue)"></i>Foundations</span>
+    <span><i style="background:var(--teal)"></i>Networking &amp; jobs</span>
+    <span><i style="background:var(--purple)"></i>Serving &amp; patterns</span>
+    <span><i style="background:var(--green)"></i>Databases</span>
+    <span><i style="background:var(--amber)"></i>Caching</span>
+    <span><i style="background:var(--pink)"></i>Async</span>
+    <span><i style="background:var(--red)"></i>Quality &amp; ops</span>
+    <span><i style="background:var(--slate)"></i>Extras (bonus)</span>
+  </div>
+
+  <div class="progress">
+    <div class="bar"><i id="pbar"></i></div>
+    <p id="ptext">Notes ready</p>
+  </div>
+
+  <div class="road" id="road">
+
+    <!-- 0 INTRODUCTION -->
+    <div class="mile" style="--gc:var(--blue)"><span class="badge"><span class="n">0</span> Introduction <small>the mindset</small></span></div>
+    <div class="row left" style="--nc:var(--blue)"><span class="arm"></span>
+      <a class="node" href="0-getting-started/what-is-system-design.html">
+        <p class="t"><span class="step">★</span>🧭 What is System Design?</p>
+        <p class="d">What it is + how to approach any design question, step by step.</p>
+      </a>
+    </div>
+
+    <!-- 1 FUNDAMENTALS -->
+    <div class="mile" style="--gc:var(--blue)"><span class="badge"><span class="n">1</span> Fundamentals <small>the core trade-offs</small></span></div>
+    <div class="row right" style="--nc:var(--blue)"><span class="arm"></span>
+      <a class="node" href="1-fundamentals/performance-vs-scalability.html">
+        <p class="t"><span class="step">1</span>⚖️ Performance vs Scalability</p>
+        <p class="d">Fast for one user vs staying fast as users grow.</p></a></div>
+    <div class="row left" style="--nc:var(--blue)"><span class="arm"></span>
+      <a class="node" href="1-fundamentals/latency-vs-throughput.html">
+        <p class="t"><span class="step">2</span>⏱️ Latency vs Throughput</p>
+        <p class="d">Time for one task vs how many tasks per second.</p></a></div>
+    <div class="row right" style="--nc:var(--blue)"><span class="arm"></span>
+      <a class="node" href="1-fundamentals/availability-vs-consistency-cap.html">
+        <p class="t"><span class="step">3</span>🧭 Availability vs Consistency (CAP)</p>
+        <p class="d">When the network breaks, pick Consistency or Availability.</p></a></div>
+    <div class="row left" style="--nc:var(--blue)"><span class="arm"></span>
+      <a class="node" href="1-fundamentals/consistency-patterns.html">
+        <p class="t"><span class="step">4</span>🔁 Consistency Patterns</p>
+        <p class="d">Weak, eventual, and strong consistency.</p></a></div>
+    <div class="row right" style="--nc:var(--blue)"><span class="arm"></span>
+      <a class="node" href="1-fundamentals/availability-patterns.html">
+        <p class="t"><span class="step">5</span>🛟 Availability Patterns</p>
+        <p class="d">Fail-over, replication, and what "9s" mean.</p></a></div>
+
+    <!-- 2 BACKGROUND JOBS -->
+    <div class="mile" style="--gc:var(--teal)"><span class="badge"><span class="n">2</span> Background Jobs <small>work off the main path</small></span></div>
+    <div class="row left" style="--nc:var(--teal)"><span class="arm"></span>
+      <a class="node" href="2-background-jobs/background-jobs.html">
+        <p class="t"><span class="step">1</span>🧵 Background Jobs</p>
+        <p class="d">Event-driven vs schedule-driven, and returning results.</p></a></div>
+
+    <!-- 3 NETWORKING & COMMUNICATION -->
+    <div class="mile" style="--gc:var(--teal)"><span class="badge"><span class="n">3</span> Networking &amp; Communication <small>how machines talk</small></span></div>
+    <div class="row right" style="--nc:var(--teal)"><span class="arm"></span>
+      <a class="node" href="3-networking-and-communication/dns.html">
+        <p class="t"><span class="step">1</span>📇 DNS</p>
+        <p class="d">The phonebook that turns names into IP addresses.</p></a></div>
+    <div class="row left" style="--nc:var(--teal)"><span class="arm"></span>
+      <a class="node" href="3-networking-and-communication/content-delivery-networks.html">
+        <p class="t"><span class="step">2</span>🌍 Content Delivery Networks</p>
+        <p class="d">Copies of your files kept close to users. Push vs pull.</p></a></div>
+    <div class="row right" style="--nc:var(--teal)"><span class="arm"></span>
+      <a class="node" href="3-networking-and-communication/communication.html">
+        <p class="t"><span class="step">3</span>🔌 Communication</p>
+        <p class="d">HTTP · TCP · UDP · RPC · gRPC · REST · GraphQL.</p></a></div>
+
+    <!-- 4 TRAFFIC & APP LAYER -->
+    <div class="mile" style="--gc:var(--purple)"><span class="badge"><span class="n">4</span> Traffic &amp; App Layer <small>routing the load</small></span></div>
+    <div class="row left" style="--nc:var(--purple)"><span class="arm"></span>
+      <a class="node" href="4-traffic-and-app-layer/load-balancers.html">
+        <p class="t"><span class="step">1</span>🎚️ Load Balancers</p>
+        <p class="d">Spread traffic across servers. L4/L7, algorithms, reverse proxy.</p></a></div>
+    <div class="row right" style="--nc:var(--purple)"><span class="arm"></span>
+      <a class="node" href="4-traffic-and-app-layer/application-layer.html">
+        <p class="t"><span class="step">2</span>🧩 Application Layer</p>
+        <p class="d">Microservices and service discovery.</p></a></div>
+
+    <!-- 5 DATABASES -->
+    <div class="mile" style="--gc:var(--green)"><span class="badge"><span class="n">5</span> Databases <small>storing the data</small></span></div>
+    <div class="row left" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="5-databases/rdbms.html">
+        <p class="t"><span class="step">1</span>🗄️ RDBMS (SQL)</p>
+        <p class="d">Tables, rows, and ACID promises.</p></a></div>
+    <div class="row right" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="5-databases/replication.html">
+        <p class="t"><span class="step">2</span>👯 Replication</p>
+        <p class="d">Master-slave and master-master copies.</p></a></div>
+    <div class="row left" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="5-databases/sharding.html">
+        <p class="t"><span class="step">3</span>🔪 Sharding</p>
+        <p class="d">Split one big table across many machines.</p></a></div>
+    <div class="row right" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="5-databases/federation.html">
+        <p class="t"><span class="step">4</span>🗂️ Federation</p>
+        <p class="d">Split the DB by feature into smaller DBs.</p></a></div>
+    <div class="row left" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="5-databases/denormalization.html">
+        <p class="t"><span class="step">5</span>📋 Denormalization</p>
+        <p class="d">Copy data around to make reads faster.</p></a></div>
+    <div class="row right" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="5-databases/sql-tuning.html">
+        <p class="t"><span class="step">6</span>🔧 SQL Tuning</p>
+        <p class="d">Indexes and query fixes that speed reads.</p></a></div>
+    <div class="row left" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="5-databases/nosql.html">
+        <p class="t"><span class="step">7</span>🍃 NoSQL</p>
+        <p class="d">Key-value, document, wide-column, graph stores.</p></a></div>
+    <div class="row right" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="5-databases/sql-vs-nosql.html">
+        <p class="t"><span class="step">8</span>🆚 SQL vs NoSQL</p>
+        <p class="d">When to pick which one.</p></a></div>
+
+    <!-- 6 CACHING -->
+    <div class="mile" style="--gc:var(--amber)"><span class="badge"><span class="n">6</span> Caching <small>remember the answer</small></span></div>
+    <div class="row left" style="--nc:var(--amber)"><span class="arm"></span>
+      <a class="node" href="6-caching/types-of-caching.html">
+        <p class="t"><span class="step">1</span>⚡ Types of Caching</p>
+        <p class="d">Client, CDN, web server, database, application.</p></a></div>
+    <div class="row right" style="--nc:var(--amber)"><span class="arm"></span>
+      <a class="node" href="6-caching/caching-strategies.html">
+        <p class="t"><span class="step">2</span>🔄 Caching Strategies</p>
+        <p class="d">Cache-aside, write-through, write-behind, refresh-ahead.</p></a></div>
+
+    <!-- 7 ASYNCHRONISM -->
+    <div class="mile" style="--gc:var(--pink)"><span class="badge"><span class="n">7</span> Asynchronism <small>do it later</small></span></div>
+    <div class="row left" style="--nc:var(--pink)"><span class="arm"></span>
+      <a class="node" href="7-asynchronism/message-queues.html">
+        <p class="t"><span class="step">1</span>📨 Message Queues</p>
+        <p class="d">Hand off work so the user doesn't wait.</p></a></div>
+    <div class="row right" style="--nc:var(--pink)"><span class="arm"></span>
+      <a class="node" href="7-asynchronism/task-queues.html">
+        <p class="t"><span class="step">2</span>🛠️ Task Queues</p>
+        <p class="d">Background workers that run heavy jobs.</p></a></div>
+    <div class="row left" style="--nc:var(--pink)"><span class="arm"></span>
+      <a class="node" href="7-asynchronism/back-pressure.html">
+        <p class="t"><span class="step">3</span>🚦 Back Pressure</p>
+        <p class="d">Slow the inflow when the queue gets too full.</p></a></div>
+
+    <!-- 8 IDEMPOTENT OPERATIONS -->
+    <div class="mile" style="--gc:var(--red)"><span class="badge"><span class="n">8</span> Idempotent Operations <small>safe to retry</small></span></div>
+    <div class="row right" style="--nc:var(--red)"><span class="arm"></span>
+      <a class="node" href="8-idempotent-operations/idempotent-operations.html">
+        <p class="t"><span class="step">1</span>♻️ Idempotent Operations</p>
+        <p class="d">Do it twice, same result — no double charges.</p></a></div>
+
+    <!-- 9 PERFORMANCE ANTIPATTERNS -->
+    <div class="mile" style="--gc:var(--red)"><span class="badge"><span class="n">9</span> Performance Antipatterns <small>what not to do</small></span></div>
+    <div class="row left" style="--nc:var(--red)"><span class="arm"></span>
+      <a class="node" href="9-performance-antipatterns/performance-antipatterns.html">
+        <p class="t"><span class="step">1</span>🚧 Performance Antipatterns</p>
+        <p class="d">Chatty I/O, busy DB, retry storm, and 7 more traps.</p></a></div>
+
+    <!-- 10 MONITORING -->
+    <div class="mile" style="--gc:var(--teal)"><span class="badge"><span class="n">10</span> Monitoring <small>watch it run</small></span></div>
+    <div class="row right" style="--nc:var(--teal)"><span class="arm"></span>
+      <a class="node" href="10-monitoring/monitoring.html">
+        <p class="t"><span class="step">1</span>📊 Monitoring</p>
+        <p class="d">Health, availability, performance, alerts, and more.</p></a></div>
+
+    <!-- 11 DESIGN & IMPLEMENTATION -->
+    <div class="mile" style="--gc:var(--purple)"><span class="badge"><span class="n">11</span> Design &amp; Implementation <small>cloud patterns</small></span></div>
+    <div class="row left" style="--nc:var(--purple)"><span class="arm"></span>
+      <a class="node" href="11-design-and-implementation/design-and-implementation-patterns.html">
+        <p class="t"><span class="step">1</span>🏗️ Design &amp; Implementation Patterns</p>
+        <p class="d">Strangler Fig, Sidecar, Ambassador, CQRS, gateways…</p></a></div>
+
+    <!-- 12 CLOUD DESIGN PATTERNS -->
+    <div class="mile" style="--gc:var(--purple)"><span class="badge"><span class="n">12</span> Cloud Design Patterns <small>data &amp; messaging</small></span></div>
+    <div class="row right" style="--nc:var(--purple)"><span class="arm"></span>
+      <a class="node" href="12-cloud-design-patterns/data-management-patterns.html">
+        <p class="t"><span class="step">1</span>💾 Data Management Patterns</p>
+        <p class="d">Event Sourcing, CQRS, Materialized View, Valet Key…</p></a></div>
+    <div class="row left" style="--nc:var(--purple)"><span class="arm"></span>
+      <a class="node" href="12-cloud-design-patterns/messaging-patterns.html">
+        <p class="t"><span class="step">2</span>✉️ Messaging Patterns</p>
+        <p class="d">Pub/Sub, Competing Consumers, Priority Queue, Claim Check…</p></a></div>
+
+    <!-- 13 RELIABILITY PATTERNS -->
+    <div class="mile" style="--gc:var(--green)"><span class="badge"><span class="n">13</span> Reliability Patterns <small>stay up under stress</small></span></div>
+    <div class="row right" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="13-reliability-patterns/availability-and-high-availability-patterns.html">
+        <p class="t"><span class="step">1</span>🟢 Availability &amp; HA Patterns</p>
+        <p class="d">Deployment Stamps, Geodes, Throttling, Load Leveling…</p></a></div>
+    <div class="row left" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="13-reliability-patterns/resiliency-patterns.html">
+        <p class="t"><span class="step">2</span>🛡️ Resiliency Patterns</p>
+        <p class="d">Circuit Breaker, Bulkhead, Retry, Compensating Transaction…</p></a></div>
+    <div class="row right" style="--nc:var(--green)"><span class="arm"></span>
+      <a class="node" href="13-reliability-patterns/security-patterns.html">
+        <p class="t"><span class="step">3</span>🔐 Security Patterns</p>
+        <p class="d">Federated Identity, Gatekeeper, Valet Key.</p></a></div>
+
+    <!-- ★ EXTRAS -->
+    <div class="mile" style="--gc:var(--slate)"><span class="badge"><span class="n">★</span> Extras <small>bonus, not on the roadmap</small></span></div>
+    <div class="row left" style="--nc:var(--slate)"><span class="arm"></span>
+      <a class="node" href="14-extras/ip-address.html">
+        <p class="t"><span class="step">1</span>🏠 IP Address</p>
+        <p class="d">The home address of every machine on a network.</p></a></div>
+    <div class="row right" style="--nc:var(--slate)"><span class="arm"></span>
+      <a class="node" href="14-extras/osi-model.html">
+        <p class="t"><span class="step">2</span>🧱 OSI Model</p>
+        <p class="d">The 7 layers that make network talk work.</p></a></div>
+    <div class="row left" style="--nc:var(--slate)"><span class="arm"></span>
+      <a class="node" href="14-extras/consistent-hashing.html">
+        <p class="t"><span class="step">3</span>⭕ Consistent Hashing</p>
+        <p class="d">Spread keys across servers with little reshuffling.</p></a></div>
+    <div class="row right" style="--nc:var(--slate)"><span class="arm"></span>
+      <a class="node" href="14-extras/rate-limiting.html">
+        <p class="t"><span class="step">4</span>🚏 Rate Limiting</p>
+        <p class="d">Cap how many requests each user can send.</p></a></div>
+
+  </div>
+
+  <p class="foot">Tip: bookmark this page as your study home. Follow the path top to bottom — each note ends with a "Make it stick" memory check. 🧠</p>
+
+</div>
+
+<script>
+  // Notes that are finished. Add each note's relative path here as it's written.
+  var READY = [
+    "0-getting-started/what-is-system-design.html",
+    "1-fundamentals/performance-vs-scalability.html",
+    "1-fundamentals/latency-vs-throughput.html",
+    "1-fundamentals/availability-vs-consistency-cap.html",
+    "1-fundamentals/consistency-patterns.html",
+    "1-fundamentals/availability-patterns.html",
+    "2-background-jobs/background-jobs.html",
+    "3-networking-and-communication/dns.html",
+    "3-networking-and-communication/content-delivery-networks.html",
+    "3-networking-and-communication/communication.html",
+    "4-traffic-and-app-layer/load-balancers.html",
+    "4-traffic-and-app-layer/application-layer.html",
+    "5-databases/rdbms.html",
+    "5-databases/replication.html",
+    "5-databases/sharding.html",
+    "5-databases/federation.html",
+    "5-databases/denormalization.html",
+    "5-databases/sql-tuning.html",
+    "5-databases/nosql.html",
+    "5-databases/sql-vs-nosql.html",
+    "6-caching/types-of-caching.html",
+    "6-caching/caching-strategies.html",
+    "7-asynchronism/message-queues.html",
+    "7-asynchronism/task-queues.html",
+    "7-asynchronism/back-pressure.html",
+    "8-idempotent-operations/idempotent-operations.html",
+    "9-performance-antipatterns/performance-antipatterns.html",
+    "10-monitoring/monitoring.html",
+    "11-design-and-implementation/design-and-implementation-patterns.html",
+    "12-cloud-design-patterns/data-management-patterns.html",
+    "12-cloud-design-patterns/messaging-patterns.html",
+    "13-reliability-patterns/availability-and-high-availability-patterns.html",
+    "13-reliability-patterns/resiliency-patterns.html",
+    "13-reliability-patterns/security-patterns.html",
+    "14-extras/ip-address.html",
+    "14-extras/osi-model.html",
+    "14-extras/consistent-hashing.html",
+    "14-extras/rate-limiting.html"
+  ];
+  var nodes = document.querySelectorAll('a.node');
+  var ready = 0;
+  nodes.forEach(function(a){
+    if(READY.indexOf(a.getAttribute('href')) === -1){ a.classList.add('todo'); }
+    else { ready++; }
+  });
+  var pct = Math.round(ready / nodes.length * 100);
+  document.getElementById('pbar').style.width = pct + '%';
+  document.getElementById('ptext').textContent = ready + ' of ' + nodes.length + ' notes ready · ' + pct + '%';
+</script>
+</body>
+</html>

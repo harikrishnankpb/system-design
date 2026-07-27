@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Idempotent Operations</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🔁 Idempotent Operations</h1>
+  <p class="sub">Doing the same thing many times has the same effect as doing it once — so retries and double-clicks stay harmless.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p><b>Idempotent</b> means: run the operation <b>once</b> or <b>a hundred times</b> — the end result is the same. Networks retry, queues deliver <span class="pill new">at-least-once</span>, and users double-click. Without idempotency you get <b>double charges</b> and <b>duplicate orders</b>. The classic fix is an <span class="pill k">idempotency key</span>: the client sends a unique key, the server does the work once and remembers it, and repeats return the saved result.</p>
+  </div>
+
+  <div class="analogy">🛗 <b>Like a lift (elevator) call button.</b> Press it once or press it ten times — the lift still comes once. The extra presses change nothing. That is idempotency.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>What does "idempotent" mean?</h2>
+    <p>An operation is <span class="key">idempotent</span> if repeating it leaves the system in the <b>same state</b> as doing it once. The first call may change things; every call after that changes <b>nothing new</b>.</p>
+    <p><b>The money example:</b> "Pay $100" for one order. Whether that request reaches the server <b>1 time or 3 times</b>, the account should be charged <b>exactly $100</b> — once.</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 260" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arb" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker>
+          <marker id="arg" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+        </defs>
+        <!-- three requests -->
+        <text x="88" y="30" font-size="11.5" text-anchor="middle" font-weight="800" fill="#2a55d4">SAME request ×3</text>
+        <rect x="18" y="45" width="150" height="34" rx="9" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.6"/>
+        <text x="93" y="67" font-size="11" text-anchor="middle" fill="#2a55d4">💳 Pay $100 · 1st try</text>
+        <rect x="18" y="98" width="150" height="34" rx="9" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.6"/>
+        <text x="93" y="120" font-size="11" text-anchor="middle" fill="#2a55d4">💳 Pay $100 · retry</text>
+        <rect x="18" y="151" width="150" height="34" rx="9" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.6"/>
+        <text x="93" y="173" font-size="11" text-anchor="middle" fill="#2a55d4">💳 Pay $100 · click again</text>
+        <text x="93" y="205" font-size="10.5" text-anchor="middle" fill="#5b6478" font-weight="700">all carry key: <tspan fill="#b9710a">abc-123</tspan></text>
+        <!-- arrows to server -->
+        <line x1="170" y1="62" x2="300" y2="105" stroke="#3b6ef5" stroke-width="1.8" marker-end="url(#arb)"/>
+        <line x1="170" y1="115" x2="300" y2="120" stroke="#3b6ef5" stroke-width="1.8" marker-end="url(#arb)"/>
+        <line x1="170" y1="168" x2="300" y2="135" stroke="#3b6ef5" stroke-width="1.8" marker-end="url(#arb)"/>
+        <!-- server -->
+        <rect x="303" y="70" width="180" height="110" rx="14" fill="#fff" stroke="#7b5bf0" stroke-width="2.2"/>
+        <text x="393" y="94" font-size="13" text-anchor="middle" font-weight="800" fill="#5b4bbf">Server</text>
+        <rect x="325" y="106" width="136" height="30" rx="8" fill="#f0ecff" stroke="#7b5bf0" stroke-width="1.4"/>
+        <text x="393" y="126" font-size="10.5" text-anchor="middle" fill="#5b4bbf">🔑 seen: abc-123 ✓</text>
+        <text x="393" y="156" font-size="10" text-anchor="middle" fill="#0c875b" font-weight="700">1st → do it &amp; save</text>
+        <text x="393" y="170" font-size="10" text-anchor="middle" fill="#5b6478">2nd, 3rd → return saved</text>
+        <!-- arrow to result -->
+        <line x1="483" y1="125" x2="548" y2="125" stroke="#10a36e" stroke-width="2.2" marker-end="url(#arg)"/>
+        <!-- result -->
+        <rect x="551" y="95" width="132" height="62" rx="12" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="617" y="120" font-size="12.5" text-anchor="middle" font-weight="800" fill="#0c875b">✅ Charged</text>
+        <text x="617" y="140" font-size="13" text-anchor="middle" font-weight="800" fill="#0c875b">$100 — once</text>
+      </svg>
+      <p class="cap">Three identical requests, one shared key. The server applies it once and replays the same saved result to the repeats.</p>
+    </div>
+
+    <table>
+      <tr><th>Operation</th><th>Run it twice…</th><th>Idempotent?</th></tr>
+      <tr><td><code>set balance = $0</code></td><td>Still $0</td><td class="good">✅ Yes</td></tr>
+      <tr><td><code>subtract $100</code></td><td>Now −$200</td><td class="bad">❌ No</td></tr>
+      <tr><td><code>delete order #7</code></td><td>Order #7 is still gone</td><td class="good">✅ Yes</td></tr>
+      <tr><td><code>create a new order</code></td><td>Now two orders</td><td class="bad">❌ No</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Why it matters</h2>
+    <p>The same request reaches your server more than once all the time. Common causes:</p>
+    <ul>
+      <li><b>Networks retry:</b> the server did the work, but the reply got lost. The client sees a timeout and <b>sends again</b>.</li>
+      <li><b>Queues deliver at-least-once:</b> most message queues can hand the same message over <b>twice</b> (see <a href="../7-asynchronism/message-queues.html">Message Queues</a>).</li>
+      <li><b>Users double-click</b> the "Pay" or "Submit" button.</li>
+    </ul>
+    <div class="two">
+      <div class="box box-bad">
+        <h4>❌ Without idempotency</h4>
+        <p>Retry a payment → charged <span class="bad">twice</span>. Re-deliver an order message → <span class="bad">two</span> orders shipped. Re-run a signup → <span class="bad">two</span> accounts. Angry users.</p>
+      </div>
+      <div class="box box-good">
+        <h4>✅ With idempotency</h4>
+        <p>The repeat is <span class="good">ignored</span> (or returns the same saved answer). One charge, one order, one account — no matter how many times it arrives.</p>
+      </div>
+    </div>
+    <div class="analogy">🔗 This is exactly why every <a href="../2-background-jobs/background-jobs.html">background job</a> should be idempotent — a job can fire more than once.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>The idempotency key</h2>
+    <p>The standard trick, used by Stripe, PayPal and others:</p>
+    <ol>
+      <li>The <b>client</b> makes a <b>unique key</b> for this one action (often a random UUID) and sends it along, usually in a header like <code>Idempotency-Key: abc-123</code>.</li>
+      <li><b>First time</b> the server sees the key → it <b>does the work</b> and <b>saves the result</b> under that key.</li>
+      <li><b>Next time</b> the same key arrives → the server <b>skips the work</b> and <b>returns the saved result</b>.</li>
+    </ol>
+    <p>So a retry with the <b>same key</b> is safe: it never charges twice. A brand-new action uses a <b>new key</b>, so it is treated as new.</p>
+    <div class="analogy">💡 Behind the scenes the server keeps a small store of <code>key → result</code> (in a fast database like Redis), and locks the key while it works so two copies of the same request cannot race each other.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>HTTP methods: which are idempotent?</h2>
+    <p>The web's own rules already mark some methods as safe to repeat. (These are the intended effects, per the HTTP standard.)</p>
+    <table>
+      <tr><th>Method</th><th>What it does</th><th>Idempotent?</th></tr>
+      <tr><td><b>GET</b></td><td>Just reads data — changes nothing.</td><td class="good">✅ Yes (also "safe")</td></tr>
+      <tr><td><b>PUT</b></td><td>"Set this resource to X." Same X each time → same state.</td><td class="good">✅ Yes</td></tr>
+      <tr><td><b>DELETE</b></td><td>Remove it. After the first, it stays gone.</td><td class="good">✅ Yes</td></tr>
+      <tr><td><b>POST</b></td><td>"Create something new." Each call can make another one.</td><td class="bad">❌ No</td></tr>
+      <tr><td><b>PATCH</b></td><td>Partial change — usually not guaranteed idempotent.</td><td class="bad">⚠️ Usually no</td></tr>
+    </table>
+    <p><b>Note on DELETE:</b> the <i>result</i> is the same (the thing is gone), even if the <i>response code</i> differs — the first call may return <code>200 OK</code> and later calls <code>404 Not Found</code>. Same state, different message.</p>
+    <p><b>Key takeaway:</b> <span class="pill v">GET</span>, <span class="pill v">PUT</span>, <span class="pill v">DELETE</span> are idempotent; <span class="pill new">POST</span> is not. Since payments and orders are usually <code>POST</code>, add an <b>idempotency key</b> to make them safe to retry.</p>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=m6DtqSb1BDM" target="_blank" rel="noopener">Build a robust Payments service using Idempotency Keys — Arpit Bhayani</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p><b>Idempotent = same effect no matter how many times you run it.</b> It protects against retries, at-least-once queues, and double-clicks — no double charges. Use an <span class="pill k">idempotency key</span>: client sends a unique key, server does the work once and saves it, repeats return the saved result. In HTTP, <span class="pill v">GET / PUT / DELETE</span> are idempotent, <span class="pill new">POST</span> is not — so give POST payments a key.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="../7-asynchronism/message-queues.html">Message Queues</a> ·
+    <a href="../2-background-jobs/background-jobs.html">Background Jobs</a> ·
+    <a href="../7-asynchronism/back-pressure.html">Back-pressure</a> ·
+    <a href="../3-networking-and-communication/communication.html">Communication</a> ·
+    <a href="../4-traffic-and-app-layer/application-layer.html">Application Layer</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Say "idempotent" in one plain sentence.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Doing the same operation many times has the same effect as doing it once.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. How does an idempotency key stop a double charge?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ The client sends a unique key. The server does the work once and saves the result under that key; any repeat with the same key returns the saved result instead of charging again.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. Is POST idempotent? How do you make a payment POST safe?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ No — POST usually creates something new each time. Attach an idempotency key so repeats are recognised and ignored.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Lift button — press many, it comes once."</i> And: <b>GET-PUT-DELETE</b> are safe to repeat; <b>POST</b> needs a key.</p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

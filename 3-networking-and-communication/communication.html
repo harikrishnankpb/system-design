@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Communication — Transport &amp; API Styles</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🔌 Communication</h1>
+  <p class="sub">How machines talk over a network — the <b>transport</b> that moves the bytes (TCP / UDP) and the <b>API style</b> that shapes the message (REST, gRPC, GraphQL).</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p>Think in <b>two layers</b>. The <span class="pill k">transport</span> carries the bytes: <span class="pill q">TCP</span> (careful &amp; reliable) or <span class="pill new">UDP</span> (fast &amp; loose). On top, an <span class="pill v">API style</span> is <i>how</i> apps ask for things: <b>REST</b> (resources), <b>gRPC</b> (fast function calls), <b>GraphQL</b> (pick exact fields). <b>HTTP</b> is the usual request→response messenger, and it is <b>stateless</b> (each request stands alone).</p>
+  </div>
+
+  <div class="analogy">📦 <b>Two layers, like sending a parcel.</b> The <b>transport</b> is the delivery service (a signed courier vs. dropping postcards in a box). The <b>API style</b> is the <i>language on the note inside</i> — the words and format both sides agreed to use.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>Part A — Transport: TCP vs UDP</h2>
+    <p>Every message travels as small <span class="key">packets</span>. TCP and UDP are two ways to send them. They make opposite trade-offs: <b>safety vs speed</b>.</p>
+    <table>
+      <tr><th>&nbsp;</th><th><span class="pill q">TCP</span></th><th><span class="pill new">UDP</span></th></tr>
+      <tr><td><b>Connection</b></td><td>Yes — sets up first (handshake)</td><td>No — just sends</td></tr>
+      <tr><td><b>Reliable?</b></td><td>Yes — resends lost packets</td><td>No — a packet may be lost</td></tr>
+      <tr><td><b>In order?</b></td><td>Yes — arrives in order</td><td>No — may arrive out of order</td></tr>
+      <tr><td><b>Speed</b></td><td>Slower (safety checks)</td><td>Faster (very little overhead)</td></tr>
+      <tr><td><b>Used by</b></td><td>Web (HTTP/S), email, file transfer</td><td>Video calls, live games, <a href="dns.html">DNS</a>, streaming</td></tr>
+    </table>
+    <div class="analogy">☎️ <b>TCP is a phone call:</b> you connect first, and if the other person misses a word they say "sorry?" and you repeat it. <b>UDP is a live radio broadcast:</b> you just speak; if a word is lost, it's gone — but there is no delay.</div>
+
+    <p>TCP starts every connection with a <span class="key">3-way handshake</span> — a quick "hello" so both sides agree to talk:</p>
+    <div class="fig">
+      <svg viewBox="0 0 620 300" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arb" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker>
+          <marker id="arg" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+        </defs>
+        <!-- heads -->
+        <text x="110" y="30" font-size="14" font-weight="800" fill="#2a55d4" text-anchor="middle">🧑 Client</text>
+        <text x="510" y="30" font-size="14" font-weight="800" fill="#0c875b" text-anchor="middle">🖥️ Server</text>
+        <!-- lifelines -->
+        <line x1="110" y1="42" x2="110" y2="270" stroke="#c4cef0" stroke-width="2" stroke-dasharray="4 5"/>
+        <line x1="510" y1="42" x2="510" y2="270" stroke="#b5e6d3" stroke-width="2" stroke-dasharray="4 5"/>
+        <!-- 1 SYN -->
+        <text x="310" y="72" font-size="12.5" fill="#2a55d4" text-anchor="middle" font-weight="700">1. SYN →  (let's connect?)</text>
+        <line x1="114" y1="82" x2="506" y2="110" stroke="#3b6ef5" stroke-width="2.2" marker-end="url(#arb)"/>
+        <!-- 2 SYN-ACK -->
+        <text x="310" y="142" font-size="12.5" fill="#0c875b" text-anchor="middle" font-weight="700">2. SYN-ACK ←  (ok, I'm ready)</text>
+        <line x1="506" y1="152" x2="114" y2="180" stroke="#10a36e" stroke-width="2.2" marker-end="url(#arg)"/>
+        <!-- 3 ACK -->
+        <text x="310" y="212" font-size="12.5" fill="#2a55d4" text-anchor="middle" font-weight="700">3. ACK →  (great — connected!)</text>
+        <line x1="114" y1="222" x2="506" y2="250" stroke="#3b6ef5" stroke-width="2.2" marker-end="url(#arb)"/>
+        <!-- footer -->
+        <text x="310" y="288" font-size="12.5" fill="#0c875b" text-anchor="middle" font-weight="800">✅ connection open — now data flows both ways</text>
+      </svg>
+      <p class="cap">SYN → SYN-ACK → ACK. Three short messages set up a reliable connection. UDP skips all of this and sends straight away.</p>
+    </div>
+    <div class="analogy">💡 <b>Fun fact:</b> the newest web protocol, <b>HTTP/3</b>, actually runs on <b>UDP</b> (via QUIC) to cut delay — proof that "fast &amp; loose" can be tamed when you add smart software on top.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>HTTP — the request/response messenger</h2>
+    <p>Most web APIs speak <span class="pill k">HTTP</span> (usually over TCP). The rule is simple: the client sends <b>one request</b>, the server sends back <b>one response</b>, and the exchange is done.</p>
+    <p>HTTP is <span class="key">stateless</span> — the server does <b>not remember</b> the last request. Each request must carry what it needs (like a login token). This is what lets you add or remove servers freely behind a <a href="../4-traffic-and-app-layer/load-balancers.html">load balancer</a>.</p>
+    <div class="analogy">🎫 Stateless is like showing your ticket every time you enter, instead of the guard remembering your face. More to carry each time, but any guard can serve you — great for scaling.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Part B — API styles: REST, gRPC, GraphQL</h2>
+    <p>An <span class="key">API</span> is the agreed way one program asks another for data or an action. Three popular styles:</p>
+    <div class="two" style="grid-template-columns:1fr">
+      <div class="box box-good">
+        <h4>🌐 REST <span class="pill q">resources</span></h4>
+        <p>Treat everything as a <b>resource</b> at a URL, and act on it with HTTP verbs: <code>GET</code> (read), <code>POST</code> (create), <code>PUT</code> (update), <code>DELETE</code>. Stateless, usually returns <b>JSON</b>. Simple, universal, easy to cache. Downside: you may <b>over-fetch</b> (too much data) or need <b>many calls</b>.</p>
+      </div>
+      <div class="box box-good">
+        <h4>⚡ gRPC <span class="pill p">call a function</span></h4>
+        <p>Feels like calling a normal <b>function</b> on another machine. Uses <b>HTTP/2</b> + <b>Protocol Buffers</b> (a compact <i>binary</i> format), so it's <b>very fast</b>. Best for <b>service-to-service</b> traffic inside your system (microservices). Downside: not native in browsers, harder to read/debug.</p>
+      </div>
+      <div class="box box-good">
+        <h4>🧩 GraphQL <span class="pill v">exact fields</span></h4>
+        <p><b>One endpoint.</b> The client sends a query asking for <b>exactly the fields it needs</b> — no more, no less. Avoids <b>over-fetching</b> and <b>under-fetching</b>. Great for apps with varied screens (mobile + web). Downside: more server work, caching is harder.</p>
+      </div>
+    </div>
+
+    <div class="fig">
+      <svg viewBox="0 0 720 300" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arb2" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker>
+          <marker id="arg2" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+        </defs>
+        <!-- divider -->
+        <line x1="360" y1="18" x2="360" y2="282" stroke="#e2e6f0" stroke-width="2" stroke-dasharray="4 6"/>
+        <!-- titles -->
+        <text x="180" y="28" font-size="13.5" font-weight="800" fill="#2a55d4" text-anchor="middle">REST — often many calls</text>
+        <text x="540" y="28" font-size="13.5" font-weight="800" fill="#0c875b" text-anchor="middle">GraphQL — one exact call</text>
+        <!-- LEFT: REST -->
+        <text x="55" y="100" font-size="22" text-anchor="middle">🧑</text>
+        <text x="55" y="120" font-size="10" fill="#5b6478" text-anchor="middle">Client</text>
+        <rect x="250" y="55" width="95" height="150" rx="10" fill="#fff4e0" stroke="#e8910b" stroke-width="1.8"/>
+        <text x="297" y="76" font-size="11.5" font-weight="800" fill="#b9710a" text-anchor="middle">🖥️ Server</text>
+        <!-- call 1 -->
+        <line x1="82" y1="98" x2="248" y2="98" stroke="#3b6ef5" stroke-width="2" marker-end="url(#arb2)"/>
+        <text x="165" y="92" font-size="10.5" fill="#2a55d4" text-anchor="middle" font-weight="700">① GET /user</text>
+        <line x1="248" y1="120" x2="82" y2="120" stroke="#10a36e" stroke-width="2" marker-end="url(#arg2)"/>
+        <text x="165" y="134" font-size="9.5" fill="#8a93a8" text-anchor="middle">id,name,email,age,city…</text>
+        <text x="165" y="146" font-size="9" fill="#cf3036" text-anchor="middle">(more than you need)</text>
+        <!-- call 2 -->
+        <line x1="82" y1="174" x2="248" y2="174" stroke="#3b6ef5" stroke-width="2" marker-end="url(#arb2)"/>
+        <text x="165" y="168" font-size="10.5" fill="#2a55d4" text-anchor="middle" font-weight="700">② GET /user/orders</text>
+        <line x1="248" y1="194" x2="82" y2="194" stroke="#10a36e" stroke-width="2" marker-end="url(#arg2)"/>
+        <text x="165" y="208" font-size="9.5" fill="#8a93a8" text-anchor="middle">[ orders ]</text>
+        <text x="165" y="240" font-size="11.5" fill="#cf3036" text-anchor="middle" font-weight="800">2 round-trips 🐢</text>
+        <!-- RIGHT: GraphQL -->
+        <text x="415" y="120" font-size="22" text-anchor="middle">🧑</text>
+        <text x="415" y="140" font-size="10" fill="#5b6478" text-anchor="middle">Client</text>
+        <rect x="600" y="80" width="100" height="110" rx="10" fill="#f0ecff" stroke="#7b5bf0" stroke-width="1.8"/>
+        <text x="650" y="101" font-size="11" font-weight="800" fill="#5b4bbf" text-anchor="middle">🖥️ GraphQL</text>
+        <line x1="442" y1="118" x2="598" y2="118" stroke="#3b6ef5" stroke-width="2" marker-end="url(#arb2)"/>
+        <text x="521" y="112" font-size="9.7" fill="#2a55d4" text-anchor="middle" font-weight="700">① { name, orders{ total } }</text>
+        <line x1="598" y1="150" x2="442" y2="150" stroke="#10a36e" stroke-width="2" marker-end="url(#arg2)"/>
+        <text x="521" y="143" font-size="10" fill="#0c875b" text-anchor="middle">→ exactly those fields</text>
+        <text x="521" y="240" font-size="11.5" fill="#0c875b" text-anchor="middle" font-weight="800">1 round-trip ⚡</text>
+      </svg>
+      <p class="cap">Same request/response idea (client → request, server → response). REST may need several calls and send spare fields; GraphQL gets exactly what was asked in one call.</p>
+    </div>
+
+    <p class="key">When to use which?</p>
+    <table>
+      <tr><th>&nbsp;</th><th><span class="pill q">REST</span></th><th><span class="pill p">gRPC</span></th><th><span class="pill v">GraphQL</span></th></tr>
+      <tr><td><b>Idea</b></td><td>Resources + HTTP verbs</td><td>Call a remote function</td><td>Ask for exact fields</td></tr>
+      <tr><td><b>Format</b></td><td>HTTP + JSON (text)</td><td>HTTP/2 + Protocol Buffers (binary)</td><td>HTTP + JSON</td></tr>
+      <tr><td><b>Speed</b></td><td>Good</td><td>Fastest</td><td>Good</td></tr>
+      <tr><td><b>Best for</b></td><td>Public web APIs, simple CRUD</td><td>Internal service-to-service, low latency</td><td>Apps needing flexible data (mobile + web)</td></tr>
+      <tr><td><b>Watch out</b></td><td>Over / under-fetching</td><td>Not browser-native, harder to debug</td><td>Server complexity, caching harder</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>One more: the reverse proxy</h2>
+    <p>A <span class="pill k">reverse proxy</span> is a server that sits <b>in front of</b> your backend and receives requests on its behalf — a single smart "front door." It can add <b>TLS</b> (HTTPS), <b>caching</b>, compression, and can spread traffic (acting as a <a href="../4-traffic-and-app-layer/load-balancers.html">load balancer</a>). Tools like <b>NGINX</b> and <b>HAProxy</b> do this.</p>
+    <div class="analogy">🚪 A <b>forward</b> proxy speaks for the <i>client</i> (hides who is asking). A <b>reverse</b> proxy speaks for the <i>server</i> (hides how many servers there are). Same idea, opposite side.</div>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=qqRYkcta6IE" target="_blank" rel="noopener">TCP vs UDP Crash Course — Hussein Nasser</a> · <a href="https://www.youtube.com/watch?v=I45eIDOSwlg" target="_blank" rel="noopener">REST API vs GraphQL vs gRPC — Memi Lavi</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p><b>Transport:</b> <span class="pill q">TCP</span> = connection + reliable + ordered (web, email) via the <b>SYN / SYN-ACK / ACK</b> handshake; <span class="pill new">UDP</span> = no connection, fast, may drop packets (calls, games, DNS). <b>API styles:</b> <b>REST</b> = resources + verbs + JSON; <b>gRPC</b> = fast binary function calls over HTTP/2 (service-to-service); <b>GraphQL</b> = one endpoint, ask for exact fields. <b>HTTP</b> is request→response and <b>stateless</b>; a <b>reverse proxy</b> is the smart front door.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="dns.html">DNS</a> ·
+    <a href="content-delivery-networks.html">CDN</a> ·
+    <a href="../4-traffic-and-app-layer/load-balancers.html">Load Balancers</a> ·
+    <a href="../14-extras/osi-model.html">OSI Model</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Which is connectionless and may drop packets — and name one thing that uses it.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ UDP. It's used by video calls, live games, streaming, and DNS — where speed matters more than a perfect copy.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. Name the three messages of the TCP handshake, in order.</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ SYN → SYN-ACK → ACK. Client asks, server agrees + asks back, client confirms — then data flows.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. Which API style lets the client ask for exactly the fields it needs, and which is fastest for service-to-service?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ GraphQL asks for exact fields (one endpoint). gRPC is fastest for internal service-to-service (HTTP/2 + Protocol Buffers).</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"TCP = <b>phone call</b> (connect + confirm), UDP = <b>radio</b> (send &amp; hope). REST = fixed menu, gRPC = fast robots talking, GraphQL = build-your-own plate."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>

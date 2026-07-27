@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application Layer</title>
+<style>
+  :root{
+    --bg:#eef1f8; --card:#ffffff; --ink:#1d2433; --soft:#5b6478; --faint:#8a93a8;
+    --line:#e2e6f0; --blue:#3b6ef5; --blue-bg:#eaf0ff;
+    --amber:#e8910b; --amber-bg:#fff4e0;
+    --green:#10a36e; --green-bg:#e2f7ee;
+    --red:#e5484d; --red-bg:#fdecec;
+    --purple:#7b5bf0; --purple-bg:#f0ecff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:48px 20px; background:var(--bg); color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.7; display:flex; justify-content:center; font-size:17px}
+  .wrap{max-width:840px; width:100%}
+  .back{display:inline-block; margin:0 0 16px; color:var(--blue); text-decoration:none; font-weight:700; font-size:.95rem}
+  h1{font-size:2.2rem; margin:0 0 8px; letter-spacing:-.6px; font-weight:800}
+  .sub{color:var(--soft); margin:0 0 30px; font-size:1.1rem}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 30px; margin:20px 0; box-shadow:0 6px 22px rgba(40,55,90,.06)}
+  h2{font-size:1.32rem; margin:.1em 0 .6em; font-weight:750; display:flex; align-items:center; gap:12px}
+  h2 .num{display:inline-grid; place-items:center; width:32px; height:32px; flex:none; background:var(--blue); color:#fff; border-radius:10px; font-size:1rem; font-weight:800}
+  p{margin:.55em 0}
+  .pill{display:inline-block; padding:2px 11px; border-radius:999px; font-weight:700; font-size:.9em; border:1px solid transparent}
+  .k{background:var(--amber-bg); color:#b9710a; border-color:#f3d39a}
+  .v{background:var(--green-bg); color:#0c875b; border-color:#a7e3cc}
+  .new{background:var(--red-bg); color:#cf3036; border-color:#f3b6b8}
+  .q{background:var(--blue-bg); color:#2a55d4; border-color:#bcd0ff}
+  .p{background:var(--purple-bg); color:#5b4bbf; border-color:#ccc0f5}
+  .analogy{background:var(--blue-bg); border-left:5px solid var(--blue); padding:14px 18px; margin:16px 0; border-radius:0 12px 12px 0; color:#26324a}
+  .analogy b{color:var(--ink)}
+  code{font-family:'JetBrains Mono','Consolas',monospace; background:#f4f6fb; border:1px solid var(--line); border-radius:7px; padding:2px 7px; color:#324; font-size:.92em}
+  ul{margin:.5em 0; padding-left:1.3em} li{margin:.45em 0}
+  .key{font-weight:700; color:#1a2a55}
+  .fig{background:#fafbff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:18px 0; text-align:center}
+  .cap{color:var(--soft); font-size:.92rem; margin-top:8px}
+  .tag{display:inline-block; font-size:.74rem; color:var(--blue); font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:6px}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin:14px 0; font-size:.97rem; overflow:hidden; border-radius:12px; border:1px solid var(--line)}
+  th,td{padding:11px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f4f6fb; color:#2a3550; font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .tldr{background:linear-gradient(120deg,#eef2ff,#e6f8f1); border:1px solid #d7e0f5}
+  .tldr p{font-size:1.08rem}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px}
+  .two .box{border-radius:14px; padding:16px 18px}
+  .two .box h4{margin:.1em 0 .5em; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .box-bad{background:var(--red-bg); border:1px solid #f3c4c5}
+  .box-good{background:var(--green-bg); border:1px solid #b5e6d3}
+  .bad{color:#cf3036; font-weight:700} .good{color:#0c875b; font-weight:700}
+  .xref{background:#f7f9ff; border:1px dashed #c4cef0; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .xref a{color:#2a55d4; font-weight:700; text-decoration:none}
+  .vid{background:#fff0f0; border:1px solid #f3c4c5; border-radius:12px; padding:12px 16px; margin:16px 0; font-size:.95rem}
+  .vid a{color:#c0392b; font-weight:700; text-decoration:none}
+  @media(max-width:620px){.two{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Back to roadmap</a>
+  <h1>🧩 Application Layer</h1>
+  <p class="sub">Split your app into parts that scale on their own — a web tier, an app tier, and (if you go further) many small services.</p>
+
+  <div class="card tldr">
+    <span class="tag">🎯 TL;DR</span>
+    <p>Separate the <span class="pill q">web tier</span> (speaks HTTP) from the <span class="pill v">application tier</span> (the business logic) so each can grow on its own. Push this further and you get <span class="pill p">microservices</span> — many small services, each owning one job and its own data — instead of one big <span class="pill k">monolith</span>. Services find each other's changing addresses through a <b>service registry</b> (this is <b>service discovery</b>).</p>
+  </div>
+
+  <div class="analogy">🍽️ <b>Like a restaurant.</b> Waiters (the web tier) greet you and take orders. Chefs (the app tier) cook. Because they are separate, you can hire more waiters on a busy night without hiring more chefs — each part grows on its own.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>Web tier vs application tier</h2>
+    <p>Split one server's job into two layers:</p>
+    <ul>
+      <li><span class="pill q">Web tier</span> — takes the HTTP request, checks the input, and sends back a response (HTML or JSON). Light and quick.</li>
+      <li><span class="pill v">Application tier</span> (also called the "app tier" or "logic tier") — does the real work: business rules, calculations, and talking to the database. Heavier.</li>
+    </ul>
+    <p><b>Why split them?</b> They carry <b>different load</b> and change at a <b>different pace</b>. Separating them lets you add servers to just the busy tier, and deploy a logic change without touching the web tier.</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 220" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker>
+          <marker id="arg" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+        </defs>
+        <text x="42" y="110" font-size="30" text-anchor="middle">🧑</text>
+        <text x="42" y="134" font-size="11" text-anchor="middle" fill="#5b6478">user</text>
+        <!-- web tier -->
+        <text x="185" y="30" font-size="12" text-anchor="middle" font-weight="800" fill="#2a55d4">WEB TIER</text>
+        <rect x="130" y="45" width="110" height="42" rx="10" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.8"/>
+        <text x="185" y="71" font-size="12" text-anchor="middle" font-weight="700" fill="#2a55d4">🌐 Web 1</text>
+        <rect x="130" y="118" width="110" height="42" rx="10" fill="#eaf0ff" stroke="#3b6ef5" stroke-width="1.8"/>
+        <text x="185" y="144" font-size="12" text-anchor="middle" font-weight="700" fill="#2a55d4">🌐 Web 2</text>
+        <text x="185" y="182" font-size="10.5" text-anchor="middle" fill="#5b6478">handles HTTP</text>
+        <!-- app tier -->
+        <text x="405" y="30" font-size="12" text-anchor="middle" font-weight="800" fill="#0c875b">APP TIER</text>
+        <rect x="350" y="45" width="110" height="42" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="405" y="71" font-size="12" text-anchor="middle" font-weight="700" fill="#0c875b">⚙️ App 1</text>
+        <rect x="350" y="118" width="110" height="42" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="405" y="144" font-size="12" text-anchor="middle" font-weight="700" fill="#0c875b">⚙️ App 2</text>
+        <text x="405" y="182" font-size="10.5" text-anchor="middle" fill="#5b6478">business logic</text>
+        <!-- db -->
+        <text x="612" y="100" font-size="30" text-anchor="middle">🗄️</text>
+        <text x="612" y="126" font-size="11" text-anchor="middle" fill="#b9710a" font-weight="700">database</text>
+        <!-- arrows -->
+        <line x1="66" y1="100" x2="127" y2="80" stroke="#3b6ef5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="66" y1="108" x2="127" y2="135" stroke="#3b6ef5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="242" y1="80" x2="347" y2="76" stroke="#10a36e" stroke-width="2" marker-end="url(#arg)"/>
+        <line x1="242" y1="135" x2="347" y2="130" stroke="#10a36e" stroke-width="2" marker-end="url(#arg)"/>
+        <line x1="462" y1="90" x2="582" y2="90" stroke="#10a36e" stroke-width="2" marker-end="url(#arg)"/>
+      </svg>
+      <p class="cap">Each tier has its own servers. Add more web servers <b>or</b> more app servers — whichever is busy — without touching the other.</p>
+    </div>
+    <div class="analogy">🔗 A <a href="load-balancers.html">load balancer</a> usually sits in front of each tier to share the traffic across its servers.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Monolith vs Microservices</h2>
+    <p>How big should each service be? Two ends of the scale:</p>
+    <ul>
+      <li><span class="pill k">Monolith</span> — <b>one big app</b>. One codebase, one deploy. Every feature (users, orders, payments) lives together and shares one database.</li>
+      <li><span class="pill p">Microservices</span> — split into <b>many small services</b>. Each owns <b>one job</b> and <b>its own data</b>, and they talk over the network through APIs.</li>
+    </ul>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 300" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arp2" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7b5bf0"/></marker>
+        </defs>
+        <!-- MONOLITH -->
+        <text x="120" y="28" font-size="13" text-anchor="middle" font-weight="800" fill="#b9710a">MONOLITH</text>
+        <rect x="45" y="44" width="150" height="135" rx="14" fill="#fff4e0" stroke="#e8910b" stroke-width="2.2"/>
+        <text x="120" y="74" font-size="12.5" text-anchor="middle" fill="#8a5a08">👤 Users</text>
+        <text x="120" y="102" font-size="12.5" text-anchor="middle" fill="#8a5a08">🛒 Orders</text>
+        <text x="120" y="130" font-size="12.5" text-anchor="middle" fill="#8a5a08">💳 Payments</text>
+        <text x="120" y="162" font-size="11" text-anchor="middle" font-style="italic" fill="#b9710a">one codebase</text>
+        <line x1="120" y1="181" x2="120" y2="199" stroke="#e8910b" stroke-width="2"/>
+        <text x="120" y="224" font-size="26" text-anchor="middle">🗄️</text>
+        <text x="120" y="246" font-size="11" text-anchor="middle" fill="#b9710a" font-weight="700">one shared DB</text>
+        <text x="120" y="278" font-size="10.5" text-anchor="middle" fill="#5b6478">Deploy or scale = all of it, together.</text>
+        <!-- divider -->
+        <line x1="270" y1="40" x2="270" y2="286" stroke="#c4cef0" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <!-- MICROSERVICES -->
+        <text x="485" y="28" font-size="13" text-anchor="middle" font-weight="800" fill="#5b4bbf">MICROSERVICES</text>
+        <rect x="405" y="42" width="160" height="40" rx="10" fill="#f0ecff" stroke="#7b5bf0" stroke-width="2"/>
+        <text x="485" y="67" font-size="11.5" text-anchor="middle" font-weight="700" fill="#5b4bbf">📖 Registry (find by name)</text>
+        <!-- 3 services -->
+        <rect x="300" y="150" width="96" height="44" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="348" y="177" font-size="11.5" text-anchor="middle" font-weight="700" fill="#0c875b">👤 Users</text>
+        <rect x="437" y="150" width="96" height="44" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="485" y="177" font-size="11.5" text-anchor="middle" font-weight="700" fill="#0c875b">🛒 Orders</text>
+        <rect x="574" y="150" width="96" height="44" rx="10" fill="#e2f7ee" stroke="#10a36e" stroke-width="1.8"/>
+        <text x="622" y="177" font-size="11.5" text-anchor="middle" font-weight="700" fill="#0c875b">💳 Pay</text>
+        <!-- own DBs -->
+        <text x="348" y="228" font-size="21" text-anchor="middle">🗄️</text>
+        <text x="485" y="228" font-size="21" text-anchor="middle">🗄️</text>
+        <text x="622" y="228" font-size="21" text-anchor="middle">🗄️</text>
+        <text x="485" y="250" font-size="10.5" text-anchor="middle" fill="#0c875b" font-weight="700">each owns its own data</text>
+        <!-- register arrows to registry -->
+        <line x1="348" y1="150" x2="430" y2="84" stroke="#7b5bf0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arp2)"/>
+        <line x1="485" y1="150" x2="485" y2="84" stroke="#7b5bf0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arp2)"/>
+        <line x1="622" y1="150" x2="540" y2="84" stroke="#7b5bf0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arp2)"/>
+        <text x="485" y="278" font-size="10.5" text-anchor="middle" fill="#5b6478">Deploy or scale each service on its own.</text>
+      </svg>
+      <p class="cap">Left: one box, one database. Right: small services, each with its own database, all reachable through the registry.</p>
+    </div>
+
+    <table>
+      <tr><th>&nbsp;</th><th><span class="pill k">Monolith</span></th><th><span class="pill p">Microservices</span></th></tr>
+      <tr><td><b>Early build</b></td><td class="good">Fast, simple — one project</td><td class="bad">More setup and moving parts</td></tr>
+      <tr><td><b>Deploy</b></td><td>All-or-nothing (whole app)</td><td class="good">One service at a time</td></tr>
+      <tr><td><b>Scaling</b></td><td>Scale the whole app</td><td class="good">Scale only the busy service</td></tr>
+      <tr><td><b>Data</b></td><td>One shared database</td><td>Each service owns its data</td></tr>
+      <tr><td><b>Failure</b></td><td class="bad">One bug can take down everything</td><td class="good">A failure can stay in one service</td></tr>
+      <tr><td><b>Best for</b></td><td>Small team, new product</td><td>Many teams, large system</td></tr>
+      <tr><td><b>Complexity</b></td><td class="good">Low</td><td class="bad">High (network, monitoring, ops)</td></tr>
+    </table>
+    <div class="analogy">💡 <b>Not a "better/worse" choice.</b> A monolith is one big Swiss Army knife; microservices are a drawer of single-purpose tools. Small teams often start with a monolith and split off services later, only where they need to.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Service discovery — how services find each other</h2>
+    <p><b>The problem:</b> a service lives at some <code>IP:port</code>, but that address keeps <b>changing</b> — new deploys, auto-scaling, crashes and restarts. If Orders hard-codes the address of Payments, it breaks the moment Payments moves.</p>
+    <p><b>The fix — a service registry:</b> a live phone book of the system. Each service <b>registers</b> its current address, and others <b>look it up by name</b>. Common tools: <span class="pill p">Consul</span>, <span class="pill p">etcd</span>, <span class="pill p">Zookeeper</span> (and Netflix <span class="pill p">Eureka</span>).</p>
+    <ul>
+      <li><b>Health checks:</b> the registry keeps pinging each service. A sick one is <b>removed</b> from the phone book, so no one calls a dead address.</li>
+    </ul>
+
+    <div class="fig">
+      <svg viewBox="0 0 700 250" width="100%" font-family="Segoe UI, sans-serif">
+        <defs>
+          <marker id="arb" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b6ef5"/></marker>
+          <marker id="arpp" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7b5bf0"/></marker>
+          <marker id="arge" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10a36e"/></marker>
+        </defs>
+        <!-- registry -->
+        <rect x="255" y="20" width="190" height="52" rx="12" fill="#f0ecff" stroke="#7b5bf0" stroke-width="2.2"/>
+        <text x="350" y="42" font-size="12.5" text-anchor="middle" font-weight="800" fill="#5b4bbf">📖 Service Registry</text>
+        <text x="350" y="60" font-size="10.5" text-anchor="middle" fill="#5b4bbf">Consul · etcd · Zookeeper</text>
+        <!-- orders (caller) -->
+        <rect x="45" y="150" width="150" height="56" rx="12" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="120" y="175" font-size="12.5" text-anchor="middle" font-weight="800" fill="#0c875b">🛒 Orders service</text>
+        <text x="120" y="193" font-size="10.5" text-anchor="middle" fill="#0c875b">(the caller)</text>
+        <!-- payments (callee) -->
+        <rect x="505" y="150" width="150" height="56" rx="12" fill="#e2f7ee" stroke="#10a36e" stroke-width="2"/>
+        <text x="580" y="175" font-size="12.5" text-anchor="middle" font-weight="800" fill="#0c875b">💳 Payments service</text>
+        <text x="580" y="193" font-size="10.5" text-anchor="middle" fill="#0c875b">at 10.0.2.9:8080</text>
+        <!-- payments registers -->
+        <line x1="560" y1="150" x2="440" y2="70" stroke="#7b5bf0" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arpp)"/>
+        <text x="527" y="112" font-size="10" text-anchor="middle" fill="#5b4bbf" font-weight="700">① I'm at 10.0.2.9</text>
+        <!-- orders asks -->
+        <line x1="150" y1="150" x2="262" y2="72" stroke="#3b6ef5" stroke-width="1.8" marker-end="url(#arb)"/>
+        <text x="176" y="112" font-size="10" text-anchor="middle" fill="#2a55d4" font-weight="700">② where is Payments?</text>
+        <!-- registry replies -->
+        <line x1="278" y1="72" x2="172" y2="146" stroke="#7b5bf0" stroke-width="1.8" marker-end="url(#arpp)"/>
+        <text x="268" y="132" font-size="10" text-anchor="middle" fill="#5b4bbf" font-weight="700">③ here: 10.0.2.9</text>
+        <!-- orders calls payments -->
+        <line x1="197" y1="188" x2="503" y2="188" stroke="#10a36e" stroke-width="2.4" marker-end="url(#arge)"/>
+        <text x="350" y="180" font-size="11" text-anchor="middle" fill="#0c875b" font-weight="800">④ call Payments directly</text>
+      </svg>
+      <p class="cap">Payments tells the registry its address (①). Orders asks the registry (②③), then calls Payments (④). This is <b>client-side discovery</b>.</p>
+    </div>
+
+    <div class="two">
+      <div class="box box-good">
+        <h4>🧭 Client-side discovery</h4>
+        <p>The <b>caller</b> asks the registry, gets the list of addresses, and picks one <b>itself</b>. Example: Netflix <b>Eureka</b>.</p>
+        <p class="good">Simple, no extra hop.</p>
+      </div>
+      <div class="box box-good">
+        <h4>🚦 Server-side discovery</h4>
+        <p>The caller just calls a <b>load balancer / router</b>, which asks the registry and forwards for you. Example: AWS <b>ELB</b>, Kubernetes Services.</p>
+        <p class="good">Caller stays simple.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>So which should I use?</h2>
+    <ul>
+      <li><b>Start with a monolith</b> when the app and team are small — it is faster to build and easier to run.</li>
+      <li><b>Move toward microservices</b> when the system grows and different parts need to <b>scale</b> or <b>ship</b> on their own, or when many teams work in parallel.</li>
+      <li>Microservices add network calls between services — and network calls <b>fail and get retried</b>. So make service endpoints <a href="../8-idempotent-operations/idempotent-operations.html">idempotent</a>, and let slow work run as <a href="../2-background-jobs/background-jobs.html">background jobs</a>.</li>
+    </ul>
+  </div>
+
+  <div class="vid">🎬 <b>Watch:</b> <a href="https://www.youtube.com/watch?v=qYhRvH9tJKw" target="_blank" rel="noopener">What is a Microservice Architecture and its advantages? — Gaurav Sen</a></div>
+
+  <div class="card tldr">
+    <span class="tag">🧠 Remember this</span>
+    <p>Separate the <span class="pill q">web tier</span> (HTTP) from the <span class="pill v">app tier</span> (logic) so each scales on its own. A <span class="pill k">monolith</span> is one big app with one database; <span class="pill p">microservices</span> are many small services, each owning one job and its own data. Because service addresses keep changing, services find each other through a <b>registry</b> (Consul/etcd/Zookeeper) — <b>client-side</b> (caller looks up) or <b>server-side</b> (a router looks up), with <b>health checks</b> dropping dead ones.</p>
+  </div>
+
+  <div class="xref">🔗 Related: <a href="load-balancers.html">Load Balancers</a> ·
+    <a href="../3-networking-and-communication/communication.html">Communication</a> ·
+    <a href="../7-asynchronism/message-queues.html">Message Queues</a> ·
+    <a href="../2-background-jobs/background-jobs.html">Background Jobs</a> ·
+    <a href="../8-idempotent-operations/idempotent-operations.html">Idempotent Operations</a></div>
+
+  <div class="card" style="background:linear-gradient(120deg,#fff7ed,#fef2f2); border:1px solid #f3d9c4">
+    <span class="tag" style="color:#c2620a">🧠 Make it stick · 30-second memory check</span>
+    <p style="margin:.5em 0 .3em"><b>Try to answer in your head first, then tap to check:</b></p>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q1. Why separate the web tier from the app tier?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ They carry different load and change at different rates. Separating them lets each scale and deploy on its own.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q2. One clear difference: monolith vs microservices?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ A monolith is one app / one deploy sharing a codebase and database. Microservices are many small services, each owning one job and its own data.</p>
+    </details>
+    <details style="background:#fff; border:1px solid #ecd9c2; border-radius:10px; padding:10px 14px; margin:8px 0">
+      <summary style="cursor:pointer; font-weight:700">Q3. What problem does service discovery solve?</summary>
+      <p style="margin:.5em 0 0; color:#0c6b48">✅ Service addresses keep changing. A registry lets services find each other by name (with health checks) instead of using hard-coded IPs.</p>
+    </details>
+    <p style="margin:.9em 0 .3em"><b>🔗 Memory hook:</b> <i>"Monolith = one big box. Microservices = a team of specialists sharing one phone book (the registry)."</i></p>
+    <p style="margin:.7em 0 .2em"><b>⏳ Look again on:</b>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 1</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 3</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 7</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 14</span>
+      <span style="display:inline-block;background:#fff;border:1px solid #e0c4a8;color:#b9710a;border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:700;margin:2px">Day 30</span>
+    </p>
+    <p style="font-size:.85rem; color:#5b6478; margin:.2em 0 0">Testing yourself and reviewing just before you'd forget is what moves it into long-term memory.</p>
+  </div>
+
+</div>
+</body>
+</html>
